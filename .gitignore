@@ -1,3 +1,56 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+.next/
+out/
+
+# Production
+build/
+dist/
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Misc
+.DS_Store
+*.pem
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Claude local overrides (machine-specific, not committed)
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/worktrees/
+
+# E2E screenshots
+e2e/screenshots/
+
+# Project Sentinel build output and local reports
+/sentinel/dist/
+/sentinel-reports/
+/coverage/
+
+# Python bytecode (scripts/tour-voice)
+__pycache__/
+
+# ---- GitHub Node.js template (from the repository's initial commit) ----
 # Logs
 logs
 *.log
@@ -19,7 +72,8 @@ pids
 lib-cov
 
 # Coverage directory used by tools like istanbul
-coverage
+# Anchored: a bare `coverage` would also hide sentinel/src/coverage/ source files.
+/coverage/
 *.lcov
 
 # nyc test coverage

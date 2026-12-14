@@ -1,0 +1,77 @@
+{
+  "model": "onnx-community/Kokoro-82M-v1.0-ONNX",
+  "modelSha256": "8fbea51ea711f2af382e88c833d9e288c6dc82ce5e98421ea61c058ce21a34cb",
+  "voice": "bf_emma",
+  "speed": 0.9,
+  "lang": "en-gb",
+  "lines": {
+    "intro-1": {
+      "ms": 3422,
+      "text": "How LuchoAI works. Help for parents who coach."
+    },
+    "start-1": {
+      "ms": 2847,
+      "text": "Open LuchoAI and tap Get started."
+    },
+    "step1-1": {
+      "ms": 2534,
+      "text": "Step 1: Switch on your AI assistant."
+    },
+    "step1-2": {
+      "ms": 2847,
+      "text": "Pick an AI company, then paste in your key."
+    },
+    "step2-1": {
+      "ms": 2116,
+      "text": "Step 2: Tell us about your team."
+    },
+    "step2-2": {
+      "ms": 2325,
+      "text": "How old are they, and how many turn up?"
+    },
+    "step2-3": {
+      "ms": 2403,
+      "text": "Add your session time and the kit you have."
+    },
+    "step2-4": {
+      "ms": 1907,
+      "text": "No children's names, ever."
+    },
+    "step3-1": {
+      "ms": 2220,
+      "text": "Step 3: Get a plan you can run."
+    },
+    "step3-2": {
+      "ms": 2194,
+      "text": "Now tap the Make my plan button."
+    },
+    "step3-3": {
+      "ms": 2168,
+      "text": "Four sessions, one for each week."
+    },
+    "step3-4": {
+      "ms": 2247,
+      "text": "Every drill shows how to set it up."
+    },
+    "step4-1": {
+      "ms": 2038,
+      "text": "Step 4: Ask when you are stuck."
+    },
+    "step4-2": {
+      "ms": 2900,
+      "text": "Ask about a noisy group, or fair playing time."
+    },
+    "step4-3": {
+      "ms": 2220,
+      "text": "Your assistant answers for your team."
+    },
+    "step4-4": {
+      "ms": 3683,
+      "text": "New game ideas every Monday. No AI key needed."
+    },
+    "outro-1": {
+      "ms": 2691,
+      "text": "You're ready for Saturday! Tap Get started."
+    }
+  }
+}
