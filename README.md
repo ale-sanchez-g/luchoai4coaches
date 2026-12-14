@@ -1,23 +1,33 @@
 # LuchoAI ⚽
 
-An AI-augmented coaching platform for young football (soccer) players aged 8–18. Get personalised training plans, technical skill advice, and tactical guidance powered by your choice of AI provider.
+Football coaching help for parents and other volunteers who coach a youth team, often with no
+football background. LuchoAI makes 4-week session plans that fit your squad size, session length
+and kit, answers coaching questions, and suggests game ideas, powered by your choice of AI
+provider. It is for the adult coach: nothing about an individual child is ever stored.
+
+Live: **https://ale-sanchez-g.github.io/luchoai4coaches/**
 
 ![LuchoAI home page](public/screenshot-home.png)
 
-The home page explains how LuchoAI works in four steps (switch on your AI coach, make your player
-profile, train with your coach, then play and check in), says which parts need an AI key, and
-answers parents' questions. It also has a short video tour recorded from the real app.
+The home page explains how LuchoAI works in four steps (switch on your AI assistant, tell us about
+your team, get a plan you can run, ask when you are stuck), says which parts need an AI key, and
+answers coaches' questions. It also has a short video tour recorded from the real app.
 
 ## Features
 
-- **AI Coach Chat** — Ask your personal AI coach anything about football, technique, and tactics
-- **Training Plan Generator** — Generate a personalised weekly training plan based on your position and skill level
-- **Player Profile** — Set up your profile so coaching is tailored to your age, position, and goals
-- **Weekly Games** — A fresh set of practice games every Monday, picked from a growing library to match each player's goals, age and level: one to play alone, one with a friend, one with a group and one new thing to try, plus a match mission to take to their next game (no AI key needed)
-- **Game IQ** — Decision games on moving into space, first touch, pressing, defending together, quick counter-attacks, when to shoot or pass, using the spare player and switching the play, and reacting fast after the ball is lost or cleared. Watch the play build up, make your move on the pitch (drag yourself or the ball with a mouse or finger, or tap a spot), then see what happens, plus on-pitch games to practise each one
-- **Wellbeing** — Daily mood and life-balance check-in, calm breathing, a mistake reset routine, and free helplines for young people (check-ins never leave the device)
+- **Session plans** — A 4-week block made for your players' age, your squad size, session length and kit. Every drill says how to organise the group. Save up to 5 plans
+- **Ask the coach** — Ask what to run on Saturday, how to handle a child who will not join in, or how to share playing time fairly. It only talks football coaching, and points you to your club's welfare officer and safeguarding steps when you are worried about a child
+- **Game ideas** — Four new games every Monday (everyone with a ball, pairs, the whole group and something new) plus a match-day mission, following what you want to work on (no AI key needed)
+- **Your team** — One short form: age, squad size, level, how much you have coached, session length, kit and goals. There is no place for a child's name
 - **Privacy** — A plain-language page on what is saved on the device, what is sent to the AI company and where, with a button that deletes everything LuchoAI saved
 - **Multi-provider AI** — Choose from Anthropic Claude, OpenAI GPT, Google Gemini, or Hugging Face models
+
+## Where it came from
+
+This app started as a branch of [luchoAI](https://github.com/ale-sanchez-g/luchoAI), the
+single-player app for young footballers, and keeps its git history. Both sites are served from
+`ale-sanchez-g.github.io`, so they share one browser storage: this app saves everything under its
+own `luchoai4coaches_` keys and never reads or deletes what the single-player app saved.
 
 ![AI Coach setup screen](public/screenshot-coach.png)
 
@@ -99,7 +109,7 @@ Fully static Next.js site — no server. All AI calls go directly from the brows
 src/lib/
   claude.ts      # Unified AI client — dispatches to the right provider SDK
   providers.ts   # Provider + model definitions (name, logo, key hints)
-  storage.ts     # localStorage helpers — provider config + player profile
+  storage.ts     # localStorage helpers — provider config, team profile, saved plans
 ```
 
 ## Environment Variables
