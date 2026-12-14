@@ -1,9 +1,10 @@
 // Builds the site the way the deploy workflow does and serves it at the same paths as GitHub
-// Pages (http://localhost:4173/luchoAI/), so a change can be clicked through before it goes live.
-// `next start` cannot serve a static export, and `npx serve out` ignores the /luchoAI base path.
+// Pages (http://localhost:4173/luchoai4coaches/), so a change can be clicked through before it
+// goes live. `next start` cannot serve a static export, and `npx serve out` ignores the
+// /luchoai4coaches base path.
 //
 // Usage: npm run preview [-- --no-build] [-- --port 5000] [-- --host]
-//   --no-build  serve the existing out/ folder (it must have been built with /luchoAI)
+//   --no-build  serve the existing out/ folder (it must have been built with /luchoai4coaches)
 //   --host      listen on every network, so a phone on the same Wi-Fi can open it
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -12,7 +13,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 
-const BASE = '/luchoAI';
+const BASE = '/luchoai4coaches';
 const OUT = path.resolve('out');
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);

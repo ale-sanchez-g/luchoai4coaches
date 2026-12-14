@@ -46,7 +46,7 @@ Open [http://localhost:3000](http://localhost:3000), choose your AI provider, se
 ### Try a change before you deploy it
 
 ```bash
-npm run preview            # this computer: http://localhost:4173/luchoAI/
+npm run preview            # this computer: http://localhost:4173/luchoai4coaches/
 npm run preview -- --host  # also prints an address for a phone on the same Wi-Fi
 ```
 
@@ -113,9 +113,14 @@ NEXT_PUBLIC_BASE_PATH=                      # leave empty for local dev
 
 ## Deploy
 
-This app is deployed as a static site on GitHub Pages. Enable GitHub Pages in repo **Settings → Pages → Source: GitHub Actions**, then push to `main`.
+This app is deployed as a static site on GitHub Pages. Enable GitHub Pages in repo **Settings → Pages → Source: GitHub Actions**, then push to `main`: the Deploy workflow runs after CI passes on `main` (or run it by hand from the Actions tab).
 
-Live URL: `https://ale-sanchez-g.github.io/luchoAI/`
+Live URL: `https://ale-sanchez-g.github.io/luchoai4coaches/`
+
+The "Try 5 free questions" button only appears when the build has a Gemini key: add it as the
+repository secret `GEMINI_FREE_API_KEY` (**Settings → Secrets and variables → Actions**), restrict
+the key to the `https://ale-sanchez-g.github.io/luchoai4coaches/*` referrer and give it a low
+quota. Without it the site works with each coach's own AI key.
 
 ## Dependency security (Project Sentinel)
 

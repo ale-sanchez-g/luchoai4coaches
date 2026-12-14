@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/ale-sanchez-g/luchoAI/sentinel/schemas/pr-management-report.schema.json",
+  "$id": "https://github.com/ale-sanchez-g/luchoai4coaches/sentinel/schemas/pr-management-report.schema.json",
   "title": "Project Sentinel pull request management report",
   "type": "object",
   "additionalProperties": false,

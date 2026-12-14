@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/ale-sanchez-g/luchoAI/sentinel/schemas/execution-summary.schema.json",
+  "$id": "https://github.com/ale-sanchez-g/luchoai4coaches/sentinel/schemas/execution-summary.schema.json",
   "title": "Project Sentinel execution summary (audit record of one run)",
   "type": "object",
   "additionalProperties": false,

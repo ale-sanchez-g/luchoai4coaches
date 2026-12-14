@@ -59,7 +59,7 @@ describe('next.config.ts', () => {
   });
 
   it('takes the base path from NEXT_PUBLIC_BASE_PATH and defaults to none', () => {
-    expect(load('/luchoAI').basePath).toBe('/luchoAI');
+    expect(load('/luchoai4coaches').basePath).toBe('/luchoai4coaches');
     expect(load(undefined).basePath).toBe('');
   });
 
@@ -135,10 +135,10 @@ describe('app/manifest.ts', () => {
   });
 
   it('prefixes start URL, scope and icons with the GitHub Pages base path', () => {
-    const manifest = load('/luchoAI');
-    expect(manifest.start_url).toBe('/luchoAI/');
-    expect(manifest.scope).toBe('/luchoAI/');
-    for (const icon of manifest.icons ?? []) expect(icon.src).toMatch(/^\/luchoAI\//);
+    const manifest = load('/luchoai4coaches');
+    expect(manifest.start_url).toBe('/luchoai4coaches/');
+    expect(manifest.scope).toBe('/luchoai4coaches/');
+    for (const icon of manifest.icons ?? []) expect(icon.src).toMatch(/^\/luchoai4coaches\//);
   });
 
   it('is pre-rendered at build time', () => {

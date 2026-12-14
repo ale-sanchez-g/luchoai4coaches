@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/ale-sanchez-g/luchoAI/sentinel/schemas/merge-decision.schema.json",
+  "$id": "https://github.com/ale-sanchez-g/luchoai4coaches/sentinel/schemas/merge-decision.schema.json",
   "title": "Project Sentinel governance and merge decision",
   "definitions": {
     "reason": {

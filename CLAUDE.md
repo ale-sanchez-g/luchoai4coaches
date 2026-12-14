@@ -80,9 +80,9 @@ npm run dev
 # Build static export (output → out/)
 npm run build
 
-# Build like the deploy and serve it at http://localhost:4173/luchoAI/ for manual testing
+# Build like the deploy and serve it at http://localhost:4173/luchoai4coaches/ for manual testing
 # (`next start` can't serve a static export). --host adds a same-Wi-Fi address for phones,
-# --no-build serves the existing out/ (must be a /luchoAI build)
+# --no-build serves the existing out/ (must be a /luchoai4coaches build)
 npm run preview
 
 # Run tests
@@ -105,9 +105,9 @@ node sentinel/dist/cli.js --help
 
 1. Go to repo **Settings → Pages → Source** and select **GitHub Actions**
 2. Push to `main` — the `deploy.yml` workflow builds and deploys automatically
-3. The live URL will be `https://ale-sanchez-g.github.io/luchoAI/`
+3. The live URL will be `https://ale-sanchez-g.github.io/luchoai4coaches/`
 
-The build sets `NEXT_PUBLIC_BASE_PATH=/luchoAI` so all asset paths resolve correctly under the subpath.
+The build sets `NEXT_PUBLIC_BASE_PATH=/luchoai4coaches` so all asset paths resolve correctly under the subpath.
 
 ## Environment Variables
 
@@ -202,7 +202,7 @@ NEXT_PUBLIC_BASE_PATH=                      # leave empty for local dev
   free-trial counts, so a new key is deleted by default
 - Game library content (`src/lib/game-library`) is for children playing without a coach: follow `docs/game-library.md`. There are deliberately no heading games, no elimination, no exercise as a penalty and no outcome-based match missions; `game-library.test.ts` enforces these, so don't loosen the rules to make a game pass. A new game also needs `noTwists` for any kind of twist that would contradict it (a game with no roles opts out of `roles`, a game with no score of `scoring`)
 - Write game text in your own words. Game ideas are free to reuse, but federation and coaching-site wording, diagrams and branded names (see docs/game-library.md) are not
-- The `basePath` in `next.config.ts` is controlled by `NEXT_PUBLIC_BASE_PATH` env var — empty locally, `/luchoAI` in CI
+- The `basePath` in `next.config.ts` is controlled by `NEXT_PUBLIC_BASE_PATH` env var — empty locally, `/luchoai4coaches` in CI
 
 - Single-player legacy: `luchoai_player_profile`, `luchoai_wellbeing_checkins` and `luchoai_game_scores` came from the version that coached one child. They are never read and are removed on load (`removeLegacyData`) and by "delete my data"
 - Team profile (`TeamProfile`, `team-profile.ts`): one team, never named players. Every question may stay unanswered: the plan then assumes a beginner team and a first-time coach. Goal chips must use words `skills.ts` matches (`team-profile.test.ts` checks)

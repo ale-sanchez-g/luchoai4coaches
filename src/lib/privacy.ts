@@ -166,7 +166,7 @@ export const COMPANY_RULES =
 export const GITHUB_PRIVACY_URL =
   'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
 
-export const PROJECT_ISSUES_URL = 'https://github.com/ale-sanchez-g/luchoAI/issues';
+export const PROJECT_ISSUES_URL = 'https://github.com/ale-sanchez-g/luchoai4coaches/issues';
 
 export const CONTROLS: PrivacyPoint[] = [
   {

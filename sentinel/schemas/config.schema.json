@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/ale-sanchez-g/luchoAI/sentinel/schemas/config.schema.json",
+  "$id": "https://github.com/ale-sanchez-g/luchoai4coaches/sentinel/schemas/config.schema.json",
   "title": "Project Sentinel configuration (.github/sentinel/config.yml)",
   "description": "Every key is optional; omitted keys use Sentinel's defaults. Unknown keys are rejected.",
   "type": "object",

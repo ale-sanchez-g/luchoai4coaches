@@ -1,4 +1,4 @@
-# Project Sentinel policy for luchoAI.
+# Project Sentinel policy for luchoai4coaches.
 # Schema: sentinel/schemas/config.schema.json. Unknown keys, wrong types and inconsistent
 # references make Sentinel stop with an error rather than guess. Omitted keys use the defaults
 # in sentinel/src/config/defaults.ts. Lists here replace the default list entirely.
@@ -108,7 +108,7 @@ validation:
       run: [npm, run, build]
       env:
         NODE_ENV: production
-        NEXT_PUBLIC_BASE_PATH: /luchoAI
+        NEXT_PUBLIC_BASE_PATH: /luchoai4coaches
       required: true
       timeoutMinutes: 20
     # The e2e scripts serve out/ at "/", so they need a build without the Pages base path.

@@ -63,7 +63,7 @@ Use a scratch clone: `weekly-plan` and `remediate` rewrite `package-lock.json` (
 `package.json` when a direct dependency changes) in the folder they are given.
 
 ```bash
-git clone https://github.com/ale-sanchez-g/luchoAI.git /tmp/sentinel-scratch
+git clone https://github.com/ale-sanchez-g/luchoai4coaches.git /tmp/sentinel-scratch
 cd /tmp/sentinel-scratch && npm ci --ignore-scripts && npm run sentinel:build
 node sentinel/dist/cli.js weekly-plan --offline --out /tmp/sentinel-plan
 ```
