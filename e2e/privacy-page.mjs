@@ -58,10 +58,10 @@ const VIEWPORTS = [
 const ROUTES = ['/', '/coach/', '/training/', '/games/', '/profile/', '/privacy/'];
 
 const PLAYER_KEYS = [
-  'luchoai_api_key',
-  'luchoai_provider_config',
-  'luchoai_team_profile',
-  'luchoai_saved_plans',
+  'luchoai4coaches_api_key',
+  'luchoai4coaches_provider_config',
+  'luchoai4coaches_team_profile',
+  'luchoai4coaches_saved_plans',
 ];
 
 function plan(goal) {
@@ -93,13 +93,13 @@ function plan(goal) {
 }
 
 const RETURNING_COACH = {
-  luchoai_provider_config: JSON.stringify({
+  luchoai4coaches_provider_config: JSON.stringify({
     provider: 'anthropic',
     model: 'claude-opus-4-8',
     apiKey: 'sk-ant-e2e',
   }),
-  luchoai_api_key: 'sk-ant-e2e',
-  luchoai_team_profile: JSON.stringify({
+  luchoai4coaches_api_key: 'sk-ant-e2e',
+  luchoai4coaches_team_profile: JSON.stringify({
     teamName: 'Tigers',
     age: 9,
     squadSize: 12,
@@ -109,11 +109,11 @@ const RETURNING_COACH = {
     equipment: ['cones', 'bibs'],
     goals: ['Passing'],
   }),
-  luchoai_saved_plans: JSON.stringify([
+  luchoai4coaches_saved_plans: JSON.stringify([
     plan('Sharper first touch'),
     plan('Passing with both feet'),
   ]),
-  luchoai_free_questions_used: '2',
+  luchoai4coaches_free_questions_used: '2',
 };
 
 const failures = [];
@@ -182,7 +182,7 @@ async function savedLines(page) {
 async function storedKeys(page) {
   return page.evaluate(() =>
     Object.keys(localStorage)
-      .filter((k) => k.startsWith('luchoai_'))
+      .filter((k) => k.startsWith('luchoai4coaches_'))
       .sort(),
   );
 }
@@ -283,7 +283,7 @@ for (const vp of VIEWPORTS) {
       );
       const left = await storedKeys(page);
       assert(
-        JSON.stringify(left) === '["luchoai_free_questions_used"]',
+        JSON.stringify(left) === '["luchoai4coaches_free_questions_used"]',
         `left behind ${left.join(', ')}`,
       );
       await page
@@ -325,6 +325,56 @@ await step('the delete works with the keyboard alone', async () => {
     left.every((key) => !PLAYER_KEYS.includes(key)),
     `left behind ${left.join(', ')}`,
   );
+  assert(errors.length === 0, errors.join('; '));
+  await context.close();
+});
+
+// The single-player LuchoAI app is served from the same origin, so it shares localStorage. The
+// delete button deletes this app's data only, and never lists the other app's.
+const PLAYER_APP = {
+  luchoai_player_profile: '{"name":"Sam","age":10}',
+  luchoai_wellbeing_checkins: '[{"mood":3}]',
+  luchoai_game_scores: '{"passing":2}',
+  luchoai_provider_config: JSON.stringify({
+    provider: 'openai',
+    model: 'gpt-4o',
+    apiKey: 'sk-player-app',
+  }),
+  luchoai_api_key: 'sk-ant-player-app',
+  luchoai_saved_plans: JSON.stringify([plan('Juggling')]),
+  luchoai_free_questions_used: '5',
+};
+
+await step('the single-player app’s data on the same site is not listed or deleted', async () => {
+  const { context, outside, errors } = await newContext(VIEWPORTS[1], {
+    ...PLAYER_APP,
+    ...RETURNING_COACH,
+  });
+  const page = await context.newPage();
+  await page.goto(`${base}/privacy/`, { waitUntil: 'networkidle' });
+  await page.locator('#delete li').first().waitFor();
+  const lines = await savedLines(page);
+  const ownLines = ['A team profile', 'An AI key for Anthropic (Claude)', '2 saved training plans'];
+  assert(
+    JSON.stringify(lines) === JSON.stringify(ownLines),
+    `saved lines ${JSON.stringify(lines)}`,
+  );
+  await page.getByRole('button', { name: 'Delete my LuchoAI data' }).click();
+  await page.getByRole('button', { name: 'Yes, delete everything' }).click();
+  await page.getByRole('status').filter({ hasText: 'has been deleted' }).waitFor();
+  const changed = await page.evaluate(
+    (items) => Object.keys(items).filter((key) => localStorage.getItem(key) !== items[key]),
+    PLAYER_APP,
+  );
+  assert(changed.length === 0, `changed or removed: ${changed.join(', ')}`);
+  const left = await storedKeys(page);
+  assert(
+    JSON.stringify(left) === '["luchoai4coaches_free_questions_used"]',
+    `left behind ${left.join(', ')}`,
+  );
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.getByText('Nothing is saved on this device right now.').waitFor();
+  assert(outside.length === 0, `contacted ${outside.join(', ')}`);
   assert(errors.length === 0, errors.join('; '));
   await context.close();
 });

@@ -66,12 +66,12 @@ const WIDE = [
 
 // Returning coaches see the header on every page; first-run set-up screens have none.
 const RETURNING_COACH = {
-  luchoai_provider_config: JSON.stringify({
+  luchoai4coaches_provider_config: JSON.stringify({
     provider: 'anthropic',
     model: 'claude-opus-4-8',
     apiKey: 'sk-ant-e2e',
   }),
-  luchoai_team_profile: JSON.stringify({
+  luchoai4coaches_team_profile: JSON.stringify({
     teamName: 'Tigers',
     age: 9,
     squadSize: 12,

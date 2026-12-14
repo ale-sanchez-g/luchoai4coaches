@@ -7,12 +7,12 @@ import {
   getProviderConfig,
   setProviderConfig,
   clearProviderConfig,
-  removeLegacyData,
   getSavedPlans,
   savePlan,
   removeSavedPlan,
   MAX_SAVED_PLANS,
   STORAGE_KEYS,
+  STORAGE_PREFIX,
   PLAYER_DATA_KEYS,
   hasCoachData,
   clearCoachData,
@@ -87,7 +87,7 @@ describe('storage', () => {
     });
 
     it('returns null when stored value is invalid JSON', () => {
-      localStorage.setItem('luchoai_provider_config', 'not-json');
+      localStorage.setItem('luchoai4coaches_provider_config', 'not-json');
       expect(getProviderConfig()).toBeNull();
     });
 
@@ -113,20 +113,20 @@ describe('storage', () => {
     });
 
     it('returns null when stored value is invalid JSON', () => {
-      localStorage.setItem('luchoai_team_profile', 'not-json');
+      localStorage.setItem('luchoai4coaches_team_profile', 'not-json');
       expect(getTeamProfile()).toBeNull();
     });
 
     it('returns null when the stored value is not an object', () => {
       for (const raw of ['null', '[]', '"abc"', '7']) {
-        localStorage.setItem('luchoai_team_profile', raw);
+        localStorage.setItem('luchoai4coaches_team_profile', raw);
         expect(getTeamProfile()).toBeNull();
       }
     });
 
     it('repairs a stored profile with a bad shape instead of passing it on', () => {
       localStorage.setItem(
-        'luchoai_team_profile',
+        'luchoai4coaches_team_profile',
         JSON.stringify({
           teamName: 7,
           age: 40,
@@ -167,20 +167,61 @@ describe('storage', () => {
     });
   });
 
-  describe('data from the single-player version', () => {
-    const LEGACY = ['luchoai_player_profile', 'luchoai_wellbeing_checkins', 'luchoai_game_scores'];
+  describe('what the single-player LuchoAI app saved on the same site', () => {
+    // GitHub Pages serves both apps from one origin, so they share localStorage. Every value
+    // here would be read by this app if the key names overlapped.
+    const PLAYER_APP: Record<string, string> = {
+      luchoai_player_profile: JSON.stringify({ name: 'Sam', age: 10 }),
+      luchoai_wellbeing_checkins: JSON.stringify([{ mood: 3 }]),
+      luchoai_game_scores: JSON.stringify({ passing: 2 }),
+      luchoai_provider_config: JSON.stringify(SAMPLE_CONFIG),
+      luchoai_api_key: 'sk-ant-player-app',
+      luchoai_saved_plans: JSON.stringify([
+        {
+          id: 'player-plan',
+          savedAt: '2026-11-18T10:00:00.000Z',
+          plan: { weeklyGoal: 'Juggling', generatedAt: '2026-11-18T10:00:00.000Z', sessions: [] },
+        },
+      ]),
+      luchoai_free_questions_used: String(FREE_QUESTION_LIMIT),
+      luchoai_free_plans_used: String(FREE_PLAN_LIMIT),
+    };
 
-    it('is never read as a team profile', () => {
-      localStorage.setItem('luchoai_player_profile', JSON.stringify({ name: 'Sam', age: 10 }));
-      expect(getTeamProfile()).toBeNull();
+    function seedPlayerApp(): void {
+      for (const [key, value] of Object.entries(PLAYER_APP)) localStorage.setItem(key, value);
+    }
+
+    it('shares no key with this app, which keeps all of its own under one prefix', () => {
+      for (const key of Object.values(STORAGE_KEYS)) {
+        expect(key.startsWith(STORAGE_PREFIX)).toBe(true);
+        expect(Object.keys(PLAYER_APP)).not.toContain(key);
+      }
+      expect(Object.keys(PLAYER_APP).some((key) => key.startsWith(STORAGE_PREFIX))).toBe(false);
     });
 
-    it('is removed, including a child’s wellbeing check-ins', () => {
-      for (const key of LEGACY) localStorage.setItem(key, '[]');
+    it('is never read', () => {
+      seedPlayerApp();
+      expect(getTeamProfile()).toBeNull();
+      expect(getProviderConfig()).toBeNull();
+      expect(getApiKey()).toBeNull();
+      expect(getSavedPlans()).toEqual([]);
+      expect(getFreeQuestionsLeft()).toBe(FREE_QUESTION_LIMIT);
+      expect(getFreePlansLeft()).toBe(FREE_PLAN_LIMIT);
+      expect(hasCoachData()).toBe(false);
+    });
+
+    it('is left as it was when this app saves and deletes its own data', () => {
+      seedPlayerApp();
+      setProviderConfig(SAMPLE_CONFIG);
       setTeamProfile(SAMPLE_PROFILE);
-      removeLegacyData();
-      for (const key of LEGACY) expect(localStorage.getItem(key)).toBeNull();
-      expect(getTeamProfile()).toEqual(SAMPLE_PROFILE);
+      savePlan({ weeklyGoal: 'Passing', sessions: [], generatedAt: new Date() });
+      spendFreeQuestion();
+      spendFreePlan();
+      clearProviderConfig();
+      clearCoachData();
+      for (const [key, value] of Object.entries(PLAYER_APP)) {
+        expect(localStorage.getItem(key)).toBe(value);
+      }
     });
   });
 
@@ -251,12 +292,12 @@ describe('storage', () => {
     });
 
     it('ignores invalid JSON and malformed entries', () => {
-      localStorage.setItem('luchoai_saved_plans', 'not-json');
+      localStorage.setItem('luchoai4coaches_saved_plans', 'not-json');
       expect(getSavedPlans()).toEqual([]);
       savePlan(plan());
-      const good = JSON.parse(localStorage.getItem('luchoai_saved_plans') as string);
+      const good = JSON.parse(localStorage.getItem('luchoai4coaches_saved_plans') as string);
       localStorage.setItem(
-        'luchoai_saved_plans',
+        'luchoai4coaches_saved_plans',
         JSON.stringify([null, { id: 'x' }, { ...good[0], plan: { weeklyGoal: 1 } }, good[0]]),
       );
       expect(getSavedPlans()).toHaveLength(1);
@@ -282,10 +323,9 @@ describe('storage', () => {
       expect(hasCoachData()).toBe(true);
     });
 
-    it('deletes everything, old data included, and keeps the free-trial counts', () => {
+    it('deletes everything it saved and keeps the free-trial counts', () => {
       setProviderConfig(SAMPLE_CONFIG);
       setTeamProfile(SAMPLE_PROFILE);
-      localStorage.setItem('luchoai_wellbeing_checkins', '[]');
       localStorage.setItem(STORAGE_KEYS.SAVED_PLANS, '[]');
       spendFreeQuestion();
       spendFreePlan();
@@ -293,7 +333,6 @@ describe('storage', () => {
       clearCoachData();
 
       for (const key of PLAYER_DATA_KEYS) expect(localStorage.getItem(key)).toBeNull();
-      expect(localStorage.getItem('luchoai_wellbeing_checkins')).toBeNull();
       expect(hasCoachData()).toBe(false);
       expect(getProviderConfig()).toBeNull();
       expect(getTeamProfile()).toBeNull();

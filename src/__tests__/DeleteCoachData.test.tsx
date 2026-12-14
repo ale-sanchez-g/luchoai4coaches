@@ -15,6 +15,7 @@ function seedCoach(): void {
   setProviderConfig({ provider: 'openai', model: 'gpt-4o', apiKey: 'sk-test-key' });
   setTeamProfile(TEAM);
   savePlan({ weeklyGoal: 'Sharper first touch', sessions: [], generatedAt: new Date() });
+  // Saved by the single-player LuchoAI app, which shares this site's storage.
   localStorage.setItem('luchoai_wellbeing_checkins', '[]');
   spendFreeQuestion();
 }
@@ -39,7 +40,7 @@ describe('DeleteCoachData', () => {
     ]);
   });
 
-  it('asks first, then deletes everything, old data too, but keeps the free tries count', () => {
+  it('asks first, then deletes everything it saved, but keeps the free tries count', () => {
     seedCoach();
     render(<DeleteCoachData freeTrial />);
 
@@ -55,7 +56,7 @@ describe('DeleteCoachData', () => {
     expect(done).toHaveTextContent('Everything LuchoAI saved on this device');
     expect(done).toHaveFocus();
     for (const key of PLAYER_DATA_KEYS) expect(localStorage.getItem(key)).toBeNull();
-    expect(localStorage.getItem('luchoai_wellbeing_checkins')).toBeNull();
+    expect(localStorage.getItem('luchoai_wellbeing_checkins')).toBe('[]');
     expect(localStorage.getItem(STORAGE_KEYS.FREE_QUESTIONS_USED)).toBe('1');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });

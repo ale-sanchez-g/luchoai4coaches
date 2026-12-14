@@ -455,10 +455,11 @@ describe('what reaches the AI company', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    // Data from the single-player version must never leave the device either.
+    // Nor must what the single-player LuchoAI app saved on the same site.
     localStorage.setItem('luchoai_wellbeing_checkins', JSON.stringify([{ proudOf: MARKER }]));
+    localStorage.setItem('luchoai_player_profile', JSON.stringify({ name: MARKER, age: 10 }));
     localStorage.setItem(
-      'luchoai_saved_plans',
+      'luchoai4coaches_saved_plans',
       JSON.stringify([
         {
           id: 'saved-1',
@@ -516,7 +517,7 @@ describe('what reaches the AI company', () => {
     ['Gemini', GEMINI_CONFIG],
     ['Hugging Face', HF_CONFIG],
     ['the free trial', FREE_TRIAL],
-  ])('%s gets the question and profile, not saved plans or old check-ins and scores', async (_, config) => {
+  ])('%s gets the question and profile, not saved plans or the other app’s data', async (_, config) => {
     await sendMessage(config, makeHistory(2), 'How do I improve my first touch?', SAMPLE_PROFILE);
     await generateTrainingPlan(config, SAMPLE_PROFILE);
 

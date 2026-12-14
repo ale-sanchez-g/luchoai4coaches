@@ -5,7 +5,7 @@ import { MAX_SAVED_PLANS, STORAGE_KEYS } from './storage';
 import type { StorageKey } from './storage';
 
 /** Change this whenever what LuchoAI saves, or what it sends and where, changes. */
-export const PRIVACY_UPDATED = { iso: '2026-12-10', label: '10 December 2026' };
+export const PRIVACY_UPDATED = { iso: '2026-12-14', label: '14 December 2026' };
 
 export interface PrivacyPoint {
   title: string;

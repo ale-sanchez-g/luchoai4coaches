@@ -24,19 +24,21 @@ coach's redirect instead (see `src/lib/guardrails.ts`).
 
 ## localStorage Schema
 
-All persistence is via `localStorage` through `src/lib/storage.ts`:
+All persistence is via `localStorage` through `src/lib/storage.ts`. Every key starts with
+`luchoai4coaches_` (`STORAGE_PREFIX`): the single-player LuchoAI app is served from the same
+`ale-sanchez-g.github.io` origin and owns the `luchoai_*` keys, so this app never touches them.
 
 | Key | Type | Purpose |
 |-----|------|---------|
-| `luchoai_api_key` | `string` | Anthropic API key: legacy copy, written only when the provider is Anthropic |
-| `luchoai_provider_config` | `JSON` | `AIProviderConfig`: provider, model and key; `free: true` and no key for "Try it free" |
-| `luchoai_team_profile` | `JSON` | Serialised `TeamProfile`: team name (optional), age, squad size, level, coach experience, session minutes, equipment, goals. No child names |
-| `luchoai_saved_plans` | `JSON` | `SavedPlan[]`, newest first, max 5. A sixth save is refused until the player removes one |
-| `luchoai_free_questions_used` | `number` | Free Gemini questions spent (limit 5) |
-| `luchoai_free_plans_used` | `number` | Free training plans spent (limit 2) |
+| `luchoai4coaches_api_key` | `string` | Anthropic API key: legacy copy, written only when the provider is Anthropic |
+| `luchoai4coaches_provider_config` | `JSON` | `AIProviderConfig`: provider, model and key; `free: true` and no key for "Try it free" |
+| `luchoai4coaches_team_profile` | `JSON` | Serialised `TeamProfile`: team name (optional), age, squad size, level, coach experience, session minutes, equipment, goals. No child names |
+| `luchoai4coaches_saved_plans` | `JSON` | `SavedPlan[]`, newest first, max 5. A sixth save is refused until the player removes one |
+| `luchoai4coaches_free_questions_used` | `number` | Free Gemini questions spent (limit 5) |
+| `luchoai4coaches_free_plans_used` | `number` | Free training plans spent (limit 2) |
 
 Every key must be described on the privacy page (`src/lib/privacy.ts`, checked by
-`privacy.test.ts`). "Delete my LuchoAI data" (`clearPlayerData`) removes them all except the
+`privacy.test.ts`). "Delete my LuchoAI data" (`clearCoachData`) removes them all except the
 two free-trial counts, which say nothing about the player and keep the free trial fair.
 
 ## Error Handling

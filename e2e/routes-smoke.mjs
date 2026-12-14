@@ -59,12 +59,12 @@ const VIEWPORTS = [
 ];
 
 const RETURNING_COACH = {
-  luchoai_provider_config: JSON.stringify({
+  luchoai4coaches_provider_config: JSON.stringify({
     provider: 'anthropic',
     model: 'claude-opus-4-8',
     apiKey: 'sk-ant-e2e',
   }),
-  luchoai_team_profile: JSON.stringify({
+  luchoai4coaches_team_profile: JSON.stringify({
     teamName: 'Tigers',
     age: 9,
     squadSize: 12,
@@ -228,24 +228,49 @@ await step('saved data appears once each page has loaded, and survives a reload'
   await context.close();
 });
 
-await step('a single-player version profile and check-ins are wiped, not read', async () => {
+// GitHub Pages serves the single-player LuchoAI app from the same origin, so it shares this
+// app's localStorage. Every page must leave what it saved exactly as it was, and never read it.
+const PLAYER_APP = {
+  luchoai_player_profile: '{"name":"Sam","age":10}',
+  luchoai_wellbeing_checkins: '[{"mood":3}]',
+  luchoai_game_scores: '{"passing":2}',
+  luchoai_provider_config: JSON.stringify({
+    provider: 'anthropic',
+    model: 'claude-opus-4-8',
+    apiKey: 'sk-ant-player-app',
+  }),
+  luchoai_api_key: 'sk-ant-player-app',
+  luchoai_saved_plans: '[]',
+  luchoai_free_questions_used: '5',
+};
+
+await step('the single-player app’s data on the same site is never read or changed', async () => {
   const context = await browser.newContext({ viewport: { width: 375, height: 667 } });
   await context.route(/^https:\/\/(?!localhost)/, (route) => route.abort());
-  await context.addInitScript(() => {
-    if (localStorage.getItem('legacy-seeded')) return;
-    localStorage.setItem('legacy-seeded', '1');
-    localStorage.setItem('luchoai_player_profile', '{"name":"Sam","age":10}');
-    localStorage.setItem('luchoai_wellbeing_checkins', '[]');
-    localStorage.setItem('luchoai_game_scores', '{}');
-  });
+  await context.addInitScript((items) => {
+    try {
+      if (localStorage.getItem('player-app-seeded')) return;
+      localStorage.setItem('player-app-seeded', '1');
+      for (const [key, value] of Object.entries(items)) localStorage.setItem(key, value);
+    } catch {
+      // about:blank has no storage; the app's own pages do.
+    }
+  }, PLAYER_APP);
+  const errors = [];
+  context.on('page', (p) => p.on('pageerror', (e) => errors.push(e.message)));
   const page = await context.newPage();
-  await page.goto(`${base}/`, { waitUntil: 'networkidle' });
-  const left = await page.evaluate(() =>
-    ['luchoai_player_profile', 'luchoai_wellbeing_checkins', 'luchoai_game_scores'].filter(
-      (k) => localStorage.getItem(k) !== null,
-    ),
+  for (const route of ROUTES) await page.goto(`${base}${route.path}`, { waitUntil: 'networkidle' });
+
+  // The player app's AI key must not switch this app's coach on.
+  await page.goto(`${base}/coach/`, { waitUntil: 'networkidle' });
+  await page.getByRole('heading', { name: 'Welcome to LuchoAI' }).waitFor();
+
+  const changed = await page.evaluate(
+    (items) => Object.keys(items).filter((key) => localStorage.getItem(key) !== items[key]),
+    PLAYER_APP,
   );
-  assert(left.length === 0, `left behind: ${left.join(', ')}`);
+  assert(changed.length === 0, `changed or removed: ${changed.join(', ')}`);
+  assert(errors.length === 0, errors.join('; '));
   await context.close();
 });
 

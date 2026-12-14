@@ -35,7 +35,7 @@ function describeSavedData(): string[] {
   }
   const plans = getSavedPlans().length;
   if (plans > 0) lines.push(count(plans, 'saved training plan', 'saved training plans'));
-  // Data the getters can't read, such as from an older version, is still there to delete.
+  // Data the getters can't read, such as a damaged entry, is still there to delete.
   if (lines.length === 0 && hasCoachData()) lines.push('Some LuchoAI settings');
   return lines;
 }
@@ -83,8 +83,8 @@ export default function DeleteCoachData({ freeTrial }: DeleteCoachDataProps) {
           Delete everything on this device
         </h2>
         <p className="mt-1 text-sm text-gray-600">
-          This deletes the team profile, AI key and saved plans from this browser, and anything
-          saved by an older version of LuchoAI. It can’t be undone.
+          This deletes the team profile, AI key and saved plans from this browser. It can’t be
+          undone.
           {freeTrial && ' The count of free tries used stays, so the free trial stays fair.'}
         </p>
       </div>

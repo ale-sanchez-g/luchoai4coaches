@@ -18,7 +18,7 @@ Fully static Next.js site. No server — all AI calls happen from the browser us
 src/
   app/                  # Next.js App Router
     page.tsx            # Home: for volunteer coaches, 4 steps, what needs a key, FAQ
-    layout.tsx          # Root layout + metadata + LegacyDataCleanup
+    layout.tsx          # Root layout + metadata
     coach/page.tsx      # AI coaching chat
     training/page.tsx   # 4-week session plan generator
     games/page.tsx      # Weekly game ideas (no AI, no API key needed)
@@ -32,7 +32,6 @@ src/
     CoachChat.tsx, MessageBubble.tsx, ApiKeySetup.tsx, Icon.tsx, ErrorMessage.tsx
     WeeklyGames.tsx     # This week's game ideas, focus, match-day mission
     DeleteCoachData.tsx # Privacy page: what is saved now, delete it all
-    LegacyDataCleanup.tsx # Removes keys the single-player version saved
   lib/
     claude.ts, providers.ts, free-key.ts, context.ts
     prompts.ts          # Coach persona, child safety rules, team profile injection, plan prompt
@@ -108,6 +107,11 @@ node sentinel/dist/cli.js --help
 3. The live URL will be `https://ale-sanchez-g.github.io/luchoai4coaches/`
 
 The build sets `NEXT_PUBLIC_BASE_PATH=/luchoai4coaches` so all asset paths resolve correctly under the subpath.
+
+This app grew out of [luchoAI](https://github.com/ale-sanchez-g/luchoAI) (history imported from its
+`claude/elegant-pascal-caiuo7` branch), which still serves the single-player app at
+`https://ale-sanchez-g.github.io/luchoAI/`. Both sites share the `ale-sanchez-g.github.io` origin,
+and so one `localStorage`: see "Shared origin" under Notes for Claude.
 
 ## Environment Variables
 
@@ -196,15 +200,22 @@ NEXT_PUBLIC_BASE_PATH=                      # leave empty for local dev
   LuchoAI saves, sends or loads changes (a new `localStorage` key, a new AI provider, a new
   profile field in the prompts, anything fetched from another site), update the page and
   `PRIVACY_UPDATED`. `privacy.test.ts` fails until every storage key is described, the compiler
-  until every provider has a policy link, `claude.test.ts` if saved plans or old check-ins and scores
-  scores reach any AI request, and `e2e/privacy-page.mjs` if a page load contacts another site
-  or sets a cookie. Its delete button (`clearPlayerData`) removes every key except the two
+  until every provider has a policy link, `claude.test.ts` if saved plans or the single-player
+  app's data reach any AI request, and `e2e/privacy-page.mjs` if a page load contacts another site
+  or sets a cookie. Its delete button (`clearCoachData`) removes every key except the two
   free-trial counts, so a new key is deleted by default
 - Game library content (`src/lib/game-library`) is for children playing without a coach: follow `docs/game-library.md`. There are deliberately no heading games, no elimination, no exercise as a penalty and no outcome-based match missions; `game-library.test.ts` enforces these, so don't loosen the rules to make a game pass. A new game also needs `noTwists` for any kind of twist that would contradict it (a game with no roles opts out of `roles`, a game with no score of `scoring`)
 - Write game text in your own words. Game ideas are free to reuse, but federation and coaching-site wording, diagrams and branded names (see docs/game-library.md) are not
 - The `basePath` in `next.config.ts` is controlled by `NEXT_PUBLIC_BASE_PATH` env var — empty locally, `/luchoai4coaches` in CI
 
-- Single-player legacy: `luchoai_player_profile`, `luchoai_wellbeing_checkins` and `luchoai_game_scores` came from the version that coached one child. They are never read and are removed on load (`removeLegacyData`) and by "delete my data"
+- Shared origin: GitHub Pages serves this app (`/luchoai4coaches/`) and the single-player LuchoAI
+  app (`/luchoAI/`, repo `ale-sanchez-g/luchoAI`) from one origin, `ale-sanchez-g.github.io`, so
+  they share one `localStorage`. Every key here starts with `STORAGE_PREFIX`
+  (`luchoai4coaches_`); the other app's `luchoai_*` keys (`luchoai_player_profile`,
+  `luchoai_wellbeing_checkins`, `luchoai_game_scores`, `luchoai_saved_plans`, its AI key...) belong
+  to that app: never read, change or delete them, not even from "delete my data".
+  `storage.test.ts`, `DeleteCoachData.test.tsx`, `e2e/routes-smoke.mjs` and `e2e/privacy-page.mjs`
+  check this. Renaming a key loses what coaches saved under the old name
 - Team profile (`TeamProfile`, `team-profile.ts`): one team, never named players. Every question may stay unanswered: the plan then assumes a beginner team and a first-time coach. Goal chips must use words `skills.ts` matches (`team-profile.test.ts` checks)
 - Child safety rules live in `BASE_SYSTEM_PROMPT` (point to the club welfare officer and safeguarding steps, never state legal rules as fact). Do not write country-specific safeguarding rules; link to official federation resources instead
 - Known limits: game library text is written to children aged 8+ and its set-ups are for pairs or small groups; drill pictures show one player and a partner

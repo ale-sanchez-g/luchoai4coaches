@@ -76,8 +76,8 @@ for (const vp of [
   await page.addInitScript(() => {
     if (localStorage.getItem('seeded')) return;
     localStorage.setItem('seeded', '1');
-    localStorage.setItem('luchoai_provider_config', JSON.stringify({ provider: 'anthropic', model: 'claude-opus-4-8', apiKey: 'sk-ant-e2e' }));
-    localStorage.setItem('luchoai_team_profile', JSON.stringify({ teamName: 'Tigers', age: 9, squadSize: 12, skillLevel: 'beginner', coachExperience: 'first-time', sessionMinutes: 60, equipment: ['cones'], goals: ['Passing'] }));
+    localStorage.setItem('luchoai4coaches_provider_config', JSON.stringify({ provider: 'anthropic', model: 'claude-opus-4-8', apiKey: 'sk-ant-e2e' }));
+    localStorage.setItem('luchoai4coaches_team_profile', JSON.stringify({ teamName: 'Tigers', age: 9, squadSize: 12, skillLevel: 'beginner', coachExperience: 'first-time', sessionMinutes: 60, equipment: ['cones'], goals: ['Passing'] }));
   });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));

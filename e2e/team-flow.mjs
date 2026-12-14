@@ -155,8 +155,8 @@ for (const [width, height] of VIEWPORTS) {
   await page.getByRole('button', { name: 'Delete my LuchoAI data' }).click();
   await page.getByRole('button', { name: 'Yes, delete everything' }).click();
   await page.getByRole('status').filter({ hasText: 'has been deleted' }).waitFor();
-  const left = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('luchoai_')));
-  check(left.every((k) => k.startsWith('luchoai_free_')), `${tag} delete leaves only free-trial counts (${left})`);
+  const left = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('luchoai4coaches_')));
+  check(left.every((k) => k.startsWith('luchoai4coaches_free_')), `${tag} delete leaves only free-trial counts (${left})`);
 
   check(outside.length === 0, `${tag} nothing contacted another site ${outside.join(', ')}`);
   check(errors.length === 0, `${tag} no page errors ${errors.join('; ')}`);

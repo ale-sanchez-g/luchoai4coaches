@@ -14,13 +14,20 @@ import {
 import { FREE_PLAN_LIMIT, FREE_QUESTION_LIMIT } from './free-key';
 import type { AIProviderConfig, SavedPlan, TeamProfile, TrainingPlan } from '@/types';
 
+/**
+ * Prefix of every key this app saves. GitHub Pages serves this app and the single-player LuchoAI
+ * app (`luchoai_*` keys) from one origin, so they share localStorage: without a prefix of its own,
+ * each app would read, overwrite and delete the other's data.
+ */
+export const STORAGE_PREFIX = 'luchoai4coaches_';
+
 export const STORAGE_KEYS = {
-  API_KEY: 'luchoai_api_key',
-  TEAM_PROFILE: 'luchoai_team_profile',
-  PROVIDER_CONFIG: 'luchoai_provider_config',
-  SAVED_PLANS: 'luchoai_saved_plans',
-  FREE_QUESTIONS_USED: 'luchoai_free_questions_used',
-  FREE_PLANS_USED: 'luchoai_free_plans_used',
+  API_KEY: 'luchoai4coaches_api_key',
+  TEAM_PROFILE: 'luchoai4coaches_team_profile',
+  PROVIDER_CONFIG: 'luchoai4coaches_provider_config',
+  SAVED_PLANS: 'luchoai4coaches_saved_plans',
+  FREE_QUESTIONS_USED: 'luchoai4coaches_free_questions_used',
+  FREE_PLANS_USED: 'luchoai4coaches_free_plans_used',
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
@@ -30,14 +37,6 @@ export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
 const KEPT_ON_DELETE: readonly StorageKey[] = [
   STORAGE_KEYS.FREE_QUESTIONS_USED,
   STORAGE_KEYS.FREE_PLANS_USED,
-];
-
-// Keys from the version of LuchoAI that coached one child. They held a child's profile and
-// wellbeing check-ins, so they are removed on load and by "delete my data", never read.
-export const LEGACY_KEYS: readonly string[] = [
-  'luchoai_player_profile',
-  'luchoai_wellbeing_checkins',
-  'luchoai_game_scores',
 ];
 
 /** Every key that holds the coach's own data. A new key is player data unless listed above. */
@@ -135,12 +134,6 @@ export function getTeamProfile(): TeamProfile | null {
 
 export function setTeamProfile(profile: TeamProfile): void {
   localStorage.setItem(STORAGE_KEYS.TEAM_PROFILE, JSON.stringify(normalizeProfile(profile)));
-}
-
-/** Removes what the single-player version saved. Safe to call on every load. */
-export function removeLegacyData(): void {
-  if (typeof window === 'undefined') return;
-  for (const key of LEGACY_KEYS) localStorage.removeItem(key);
 }
 
 export const MAX_SAVED_PLANS = 5;
@@ -264,8 +257,10 @@ export function hasCoachData(): boolean {
   return PLAYER_DATA_KEYS.some((key) => localStorage.getItem(key) !== null);
 }
 
-/** Deletes everything LuchoAI saved in this browser, keeping the free-trial counts. */
+/**
+ * Deletes everything this app saved in this browser, keeping the free-trial counts. What the
+ * single-player LuchoAI app saved on the same origin belongs to that app and stays.
+ */
 export function clearCoachData(): void {
   for (const key of PLAYER_DATA_KEYS) localStorage.removeItem(key);
-  removeLegacyData();
 }

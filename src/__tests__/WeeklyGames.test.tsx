@@ -18,7 +18,7 @@ const PROFILE: TeamProfile = {
 };
 
 function saveProfile(profile: TeamProfile): void {
-  localStorage.setItem('luchoai_team_profile', JSON.stringify(profile));
+  localStorage.setItem('luchoai4coaches_team_profile', JSON.stringify(profile));
 }
 
 describe('WeeklyGames', () => {
@@ -163,7 +163,7 @@ describe('WeeklyGames', () => {
   });
 
   it('copes with a damaged saved profile', () => {
-    localStorage.setItem('luchoai_team_profile', '{"teamName": 7, "age": "ten"}');
+    localStorage.setItem('luchoai4coaches_team_profile', '{"teamName": 7, "age": "ten"}');
     render(<WeeklyGames />);
 
     expect(screen.getByRole('heading', { name: /This week.s game ideas/ })).toBeInTheDocument();
