@@ -104,7 +104,7 @@ export default function CoachChat({ providerConfig, teamProfile }: CoachChatProp
       setError(
         err instanceof Error && err.message === FREE_LIMIT_MESSAGE
           ? FREE_LIMIT_MESSAGE
-          : 'Could not reach your coach. Check your AI key and try again.',
+          : 'Could not reach your coach. Check your internet connection and try again.',
       );
     } finally {
       setLoading(false);

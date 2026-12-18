@@ -4,7 +4,7 @@ import { useStoredState } from '@/lib/use-stored-state';
 import { getProviderConfig, getTeamProfile } from '@/lib/storage';
 import type { TeamProfile, AIProviderConfig } from '@/types';
 import TeamProfileForm from '@/components/TeamProfile';
-import ApiKeySetup from '@/components/ApiKeySetup';
+import FreeTrialStart from '@/components/FreeTrialStart';
 import Header from '@/components/Header';
 
 export default function ProfilePage() {
@@ -20,7 +20,7 @@ export default function ProfilePage() {
   if (!ready) return <div className="min-h-screen bg-gray-50" />;
 
   if (!providerConfig) {
-    return <ApiKeySetup onKeySet={() => setProviderConfig(getProviderConfig())} />;
+    return <FreeTrialStart onStart={() => setProviderConfig(getProviderConfig())} />;
   }
 
   return (

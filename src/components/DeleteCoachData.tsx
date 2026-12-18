@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useStoredState } from '@/lib/use-stored-state';
-import { PROVIDERS } from '@/lib/providers';
 import {
   clearCoachData,
   getTeamProfile,
@@ -26,13 +25,7 @@ function count(n: number, one: string, many: string): string {
 function describeSavedData(): string[] {
   const lines: string[] = [];
   if (getTeamProfile()) lines.push('A team profile');
-  const config = getProviderConfig();
-  if (config?.free) {
-    lines.push('Free questions with Google Gemini (no key saved)');
-  } else if (config) {
-    const company = PROVIDERS.find((p) => p.id === config.provider)?.name ?? 'an AI company';
-    lines.push(`An AI key for ${company}`);
-  }
+  if (getProviderConfig()) lines.push('Your free trial has started (no key saved)');
   const plans = getSavedPlans().length;
   if (plans > 0) lines.push(count(plans, 'saved training plan', 'saved training plans'));
   // Data the getters can't read, such as a damaged entry, is still there to delete.
@@ -83,7 +76,7 @@ export default function DeleteCoachData({ freeTrial }: DeleteCoachDataProps) {
           Delete everything on this device
         </h2>
         <p className="mt-1 text-sm text-gray-600">
-          This deletes the team profile, AI key and saved plans from this browser. It can’t be
+          This deletes the team profile and saved plans from this browser. It can’t be
           undone.
           {freeTrial && ' The count of free tries used stays, so the free trial stays fair.'}
         </p>

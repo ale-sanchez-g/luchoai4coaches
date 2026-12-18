@@ -1,5 +1,5 @@
 // WCAG 2.1 AA check of the built site in a real browser, using axe-core.
-// Usage: NODE_ENV=production NEXT_PUBLIC_BASE_PATH= npm run build && node e2e/wcag-aa.mjs
+// Usage: NODE_ENV=production NEXT_PUBLIC_BASE_PATH= GEMINI_KEY=AIza-e2e npm run build && node e2e/wcag-aa.mjs
 //
 // Runs axe's WCAG 2.0 and 2.1 level A and AA rules on every page, for a first-time visitor and a
 // returning player, and on the screens behind a few taps (a coach reply, a training plan, a Game
@@ -23,6 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
+import { FREE_TRIAL, mockGemini, requireFreeTrialBuild } from './mock-ai.mjs';
 
 const require = createRequire(import.meta.url);
 const AXE_SOURCE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -37,6 +38,7 @@ const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 const KNOWN_GAPS = [];
 
 const OUT = path.resolve('out');
+requireFreeTrialBuild(OUT);
 const SHOTS = path.resolve('e2e/screenshots');
 fs.mkdirSync(SHOTS, { recursive: true });
 
@@ -80,11 +82,7 @@ const VIEWPORTS = [
 ];
 
 const RETURNING_COACH = {
-  luchoai4coaches_provider_config: JSON.stringify({
-    provider: 'anthropic',
-    model: 'claude-opus-4-8',
-    apiKey: 'sk-ant-e2e',
-  }),
+  luchoai4coaches_provider_config: JSON.stringify(FREE_TRIAL),
   luchoai4coaches_team_profile: JSON.stringify({
     teamName: 'Tigers',
     age: 9,
@@ -120,23 +118,6 @@ const PLAN = {
     ],
   })),
 };
-
-function anthropicReply(text) {
-  return {
-    status: 200,
-    headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' },
-    body: JSON.stringify({
-      id: 'msg_e2e',
-      type: 'message',
-      role: 'assistant',
-      model: 'claude-opus-4-8',
-      content: [{ type: 'text', text }],
-      stop_reason: 'end_turn',
-      stop_sequence: null,
-      usage: { input_tokens: 1, output_tokens: 1 },
-    }),
-  };
-}
 
 // Every letter on the page, hidden, so a screenshot shows only what is behind the text.
 const HIDE_LETTERS =
@@ -465,9 +446,7 @@ for (const vp of VIEWPORTS) {
     const context = await newPlayerContext(browser, vp, RETURNING_COACH);
     const decoder = await context.newPage();
     const page = await context.newPage();
-    await page.route('https://api.anthropic.com/**', (route) =>
-      route.fulfill(anthropicReply(COACH_REPLY)),
-    );
+    await mockGemini(page, () => COACH_REPLY);
     await page.goto(`${base}/coach/`, { waitUntil: 'networkidle' });
     await page
       .getByRole('textbox', { name: 'Message to your coach' })
@@ -481,9 +460,7 @@ for (const vp of VIEWPORTS) {
     const context = await newPlayerContext(browser, vp, RETURNING_COACH);
     const decoder = await context.newPage();
     const page = await context.newPage();
-    await page.route('https://api.anthropic.com/**', (route) =>
-      route.fulfill(anthropicReply(JSON.stringify(PLAN))),
-    );
+    await mockGemini(page, () => JSON.stringify(PLAN));
     await page.goto(`${base}/training/`, { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: /Make my plan|Regenerate/ }).click();
     await page.getByRole('button', { name: 'Save this plan' }).waitFor();

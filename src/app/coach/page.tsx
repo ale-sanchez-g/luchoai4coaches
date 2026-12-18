@@ -1,11 +1,11 @@
 'use client';
 
 import { useStoredState } from '@/lib/use-stored-state';
-import { getProviderConfig, getTeamProfile, clearProviderConfig } from '@/lib/storage';
+import { getProviderConfig, getTeamProfile } from '@/lib/storage';
 import { SKILL_LEVEL_LABELS } from '@/lib/team-profile';
 import type { TeamProfile, AIProviderConfig } from '@/types';
 import CoachChat from '@/components/CoachChat';
-import ApiKeySetup from '@/components/ApiKeySetup';
+import FreeTrialStart from '@/components/FreeTrialStart';
 import Header from '@/components/Header';
 import Icon from '@/components/Icon';
 import { getProvider } from '@/lib/providers';
@@ -25,7 +25,7 @@ export default function CoachPage() {
   if (!ready) return <div className="min-h-screen bg-gray-50" />;
 
   if (!providerConfig) {
-    return <ApiKeySetup onKeySet={() => setProviderConfig(getProviderConfig())} />;
+    return <FreeTrialStart onStart={() => setProviderConfig(getProviderConfig())} />;
   }
 
   const providerDef = getProvider(providerConfig.provider);
@@ -47,20 +47,10 @@ export default function CoachPage() {
                 ].join(' · ')
               : 'Chatting with LuchoAI4Coaches'}
           </p>
-          <div className="flex flex-shrink-0 items-center gap-2">
-            <span className="flex items-center gap-1 text-xs text-pitch-dark">
-              <Icon name={providerDef.logo} />
-              <span className="sr-only sm:not-sr-only">{providerDef.name}</span>
-            </span>
-            <button
-              onClick={() => { clearProviderConfig(); setProviderConfig(null); }}
-              className={
-                'px-1 py-2 text-xs font-semibold text-pitch-dark underline hover:decoration-2'
-              }
-            >
-              Switch
-            </button>
-          </div>
+          <span className="flex flex-shrink-0 items-center gap-1 text-xs text-pitch-dark">
+            <Icon name={providerDef.logo} />
+            <span className="sr-only sm:not-sr-only">Free trial · {providerDef.name}</span>
+          </span>
         </div>
         <CoachChat providerConfig={providerConfig} teamProfile={teamProfile} />
       </main>

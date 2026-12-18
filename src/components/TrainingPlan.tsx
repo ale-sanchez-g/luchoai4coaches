@@ -59,7 +59,7 @@ export default function TrainingPlanView({
       setError(
         err instanceof Error && err.message === FREE_PLAN_LIMIT_MESSAGE
           ? FREE_PLAN_LIMIT_MESSAGE
-          : 'Could not make your plan. Check your AI key and try again.',
+          : 'Could not make your plan. Check your internet connection and try again.',
       );
     } finally {
       setLoading(false);
@@ -117,7 +117,7 @@ export default function TrainingPlanView({
           {freePlansLeft !== null && (
             <p className="text-xs text-gray-500">
               {outOfFreePlans
-                ? 'No free plans left. Add your own AI key to make more.'
+                ? 'No free plans left.'
                 : `${freePlansLeft} free ${freePlansLeft === 1 ? 'plan' : 'plans'} left`}{' '}
               <Link
                 href={SUBSCRIBE_LINK.href}

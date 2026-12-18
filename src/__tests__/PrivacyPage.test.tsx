@@ -57,14 +57,16 @@ describe('PrivacyPage', () => {
     ).toBeVisible();
   });
 
-  it('names every AI company and links to its rules in a new tab', () => {
+  it('names Google as the only AI company and links to its terms in a new tab', () => {
     render(<PrivacyPage />);
     const sent = screen.getByRole('region', { name: 'What leaves this device' });
-    for (const provider of PROVIDERS) {
-      expect(within(sent).getByText(provider.name)).toBeVisible();
-      const { href, linkText } = AI_COMPANY_POLICIES[provider.id];
-      const link = within(sent).getByRole('link', { name: `${linkText} (opens in a new tab)` });
-      expect(link).toHaveAttribute('href', href);
+    expect(within(sent).getByText('Google Gemini, and no other company')).toBeVisible();
+    const { href, linkText } = AI_COMPANY_POLICIES.gemini;
+    const link = within(sent).getByRole('link', { name: `${linkText} (opens in a new tab)` });
+    expect(link).toHaveAttribute('href', href);
+    // Coaches can no longer bring their own key, so no other company is named.
+    for (const provider of PROVIDERS.filter((p) => p.id !== 'gemini')) {
+      expect(within(sent).queryByText(provider.name)).not.toBeInTheDocument();
     }
   });
 
@@ -73,7 +75,7 @@ describe('PrivacyPage', () => {
     const outside = Array.from(container.querySelectorAll('a')).filter((a) =>
       /^https?:/.test(a.getAttribute('href') ?? ''),
     );
-    expect(outside.length).toBeGreaterThanOrEqual(PROVIDERS.length + 2);
+    expect(outside.length).toBeGreaterThanOrEqual(3);
     for (const link of outside) {
       expect(link.getAttribute('href')).toMatch(/^https:\/\//);
       expect(link).toHaveAttribute('target', '_blank');

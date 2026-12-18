@@ -12,7 +12,7 @@ import {
 } from '@/lib/storage';
 
 function seedCoach(): void {
-  setProviderConfig({ provider: 'openai', model: 'gpt-4o', apiKey: 'sk-test-key' });
+  setProviderConfig({ provider: 'gemini', model: 'gemini-3.5-flash-lite', apiKey: '', free: true });
   setTeamProfile(TEAM);
   savePlan({ weeklyGoal: 'Sharper first touch', sessions: [], generatedAt: new Date() });
   // Saved by the single-player LuchoAI app, which shares this site's storage.
@@ -35,7 +35,7 @@ describe('DeleteCoachData', () => {
     render(<DeleteCoachData freeTrial />);
     expect(savedLines()).toEqual([
       'A team profile',
-      'An AI key for OpenAI (GPT)',
+      'Your free trial has started (no key saved)',
       '1 saved training plan',
     ]);
   });
@@ -82,7 +82,7 @@ describe('DeleteCoachData', () => {
   it('shows the free trial as having no key', () => {
     setProviderConfig({ provider: 'gemini', model: 'gemini-3.6-flash', apiKey: '', free: true });
     render(<DeleteCoachData freeTrial />);
-    expect(savedLines()).toEqual(['Free questions with Google Gemini (no key saved)']);
+    expect(savedLines()).toEqual(['Your free trial has started (no key saved)']);
   });
 
   it('still offers to delete saved data it cannot read', () => {

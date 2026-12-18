@@ -1,8 +1,10 @@
 // Records the "How LuchoAI4Coaches works" video shown on the home page, from the real app in a browser.
 //
-// Usage: NODE_ENV=production NEXT_PUBLIC_BASE_PATH= npm run build && npm run tour-video
-// Build without GEMINI_FREE_API_KEY: the "Try it free" button only exists on some builds, so the
-// tour shows the set-up screen that every build has. Needs ffmpeg on the PATH. Writes
+// Usage: NODE_ENV=production NEXT_PUBLIC_BASE_PATH= GEMINI_KEY=AIza-tour npm run build
+//        && npm run tour-video
+// Build with a stand-in free key: the free trial is the only way in, and a build without a key
+// has no AI coach to show. The key is never used, since every AI reply is canned. Needs ffmpeg on
+// the PATH. Writes
 // public/video/how-luchoai-works.mp4 (H.264 720x1280 with an AAC voice-over) and its poster,
 // plus scripts/tour-voice/timeline.json (when each line starts), checks the voice and captions
 // are in sync (e2e/tour-video-sync.mjs) and prints the length: update TOUR_LENGTH in
@@ -11,7 +13,7 @@
 //
 // The app runs in an iframe on a "stage" page that adds the caption strip, a finger that shows
 // each tap and the title cards. Every AI reply is canned with a route, so the script never calls
-// a real AI provider and needs no key. Frames come from Chrome's screencast and keep the time
+// a real AI provider and needs no real key. Frames come from Chrome's screencast and keep the time
 // they were drawn, so the video plays at the speed the tour ran.
 //
 // The words come from scripts/tour-voice/lines.json: each line is one caption and one recording
@@ -58,7 +60,7 @@ const AI_VOICE = 'Voice-over: AI-generated with Kokoro-82M (bf_emma)';
 const STEP_TITLE = /^Step (\d): (.+)\.$/;
 const STEPS = LINES.flatMap((line) => line.text.match(STEP_TITLE)?.[2] ?? []);
 const STEP_NOTES = [
-  'Add an AI key',
+  'Start the free trial',
   'Age, squad, time and kit',
   'Four sessions for your squad',
   'Ask anything, get game ideas',
@@ -353,15 +355,15 @@ const context = await browser.newContext({
 // week of games. Timers keep running, so the app moves as normal.
 await context.clock.setFixedTime(TOUR_TIME);
 
-// Canned AI replies. Anything else off this machine is blocked: the tour must not reach out.
-const anthropicReply = (text) => ({
-  id: 'msg_tour', type: 'message', role: 'assistant', model: 'claude-opus-4-8',
-  content: [{ type: 'text', text }], stop_reason: 'end_turn', stop_sequence: null,
-  usage: { input_tokens: 1, output_tokens: 1 },
+// Canned Gemini replies. Anything else off this machine is blocked: the tour must not reach out.
+const geminiReply = (text) => ({
+  candidates: [{ content: { role: 'model', parts: [{ text }] }, finishReason: 'STOP', index: 0 }],
 });
 await context.route(/^https?:\/\/(?!localhost)/, async (route) => {
   const request = route.request();
-  if (!request.url().startsWith('https://api.anthropic.com/')) return route.abort();
+  if (!request.url().startsWith('https://generativelanguage.googleapis.com/')) {
+    return route.abort();
+  }
   const cors = {
     'access-control-allow-origin': '*',
     'access-control-allow-headers': '*',
@@ -374,7 +376,7 @@ await context.route(/^https?:\/\/(?!localhost)/, async (route) => {
   return route.fulfill({
     status: 200,
     headers: { ...cors, 'content-type': 'application/json' },
-    body: JSON.stringify(anthropicReply(isPlan ? JSON.stringify(PLAN) : CHAT_REPLY)),
+    body: JSON.stringify(geminiReply(isPlan ? JSON.stringify(PLAN) : CHAT_REPLY)),
   });
 });
 
@@ -541,17 +543,15 @@ try {
   await hold(1300);
   await tap(app.getByRole('link', { name: 'Get started' }).first());
 
-  // Step 1: the AI key. A step's title is said while its first screen settles.
+  // Step 1: the free trial. A step's title is said while its first screen settles.
   await heading('Welcome to LuchoAI4Coaches');
-  if (await app.getByRole('button', { name: 'Try it free' }).count()) {
-    throw new Error('this build has the free trial: rebuild without GEMINI_KEY or GEMINI_FREE_API_KEY');
+  if (!(await app.getByRole('button', { name: 'Start free' }).count())) {
+    throw new Error('this build has no free trial: rebuild with a stand-in GEMINI_KEY');
   }
   await say('step1-1');
   await say('step1-2');
-  await tap(app.getByRole('button', { name: /Anthropic/ }), { pause: 400 });
-  await type(app.getByLabel('AI key'), 'sk-ant-tour-video-key', 40);
-  await hold(500);
-  await tap(app.getByRole('button', { name: 'Start training' }));
+  await hold(400);
+  await tap(app.getByRole('button', { name: 'Start free' }));
 
   // Step 2: the team.
   await heading('Tell us about your team');

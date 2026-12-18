@@ -1,14 +1,16 @@
 // End-to-end check of the subscriptions page and every "want more?" link that leads to it.
 // Usage: NODE_ENV=production NEXT_PUBLIC_BASE_PATH= GEMINI_KEY=AIza-e2e npm run build
 //        && node e2e/subscriptions.mjs
-// A build without a free key skips the free-trial steps. The AI is never called: the free
-// trial is seeded as already spent and Anthropic is mocked. Exits non-zero on any failed step.
+// The AI is never called: Gemini is mocked, and the free trial is seeded as already spent where
+// a step needs it. Exits non-zero on any failed step.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { FREE_TRIAL, isGeminiRequest, mockGemini, requireFreeTrialBuild } from './mock-ai.mjs';
 
 const OUT = path.resolve('out');
+requireFreeTrialBuild(OUT);
 const SHOTS = path.resolve('e2e/screenshots');
 fs.mkdirSync(SHOTS, { recursive: true });
 
@@ -31,15 +33,12 @@ const server = http.createServer((req, res) => {
 });
 await new Promise((r) => server.listen(0, r));
 const base = `http://localhost:${server.address().port}`;
-const freeTrialBuild = fs.readFileSync(path.join(OUT, 'subscribe/index.html'), 'utf8')
-  .includes('Free trial');
 
 const TEAM = {
   teamName: 'Tigers', age: 9, squadSize: 12, skillLevel: 'beginner',
   coachExperience: 'first-time', sessionMinutes: 60, equipment: ['cones'], goals: ['Passing'],
 };
-const FREE = { provider: 'gemini', model: 'gemini-3.6-flash', apiKey: '', free: true };
-const OWN_KEY = { provider: 'anthropic', model: 'claude-opus-4-8', apiKey: 'sk-ant-e2e' };
+const FREE = FREE_TRIAL;
 
 const failures = [];
 async function step(name, fn) {
@@ -86,18 +85,15 @@ for (const vp of [
     await page.getByText('Coming soon', { exact: true }).waitFor();
     await page.getByText('Keep more than 5 session plans').waitFor();
     await page.getByText('Longer chats with your AI coach').waitFor();
-    const trial = await page.getByRole('heading', { name: 'Free trial' }).count();
-    if (trial !== (freeTrialBuild ? 1 : 0)) throw new Error(`free trial card count ${trial}`);
+    await page.getByRole('heading', { name: 'Free trial' }).waitFor();
+    const cards = await page.getByRole('heading', { level: 2 }).allInnerTexts();
+    if (cards.some((t) => /own AI key/i.test(t))) throw new Error('still offers an own AI key');
+    if ((await page.getByText(/paste|Add my AI key/i).count()) > 0) {
+      throw new Error('still tells coaches to add a key');
+    }
     if ((await page.title()) !== 'Subscriptions — LuchoAI4Coaches') throw new Error('bad title');
     await page.screenshot({ path: `${SHOTS}/subscribe-${vp.name}-page.png`, fullPage: true });
     await noHScroll();
-  });
-
-  await step('"Add my AI key" opens the coach key setup', async () => {
-    await seed({});
-    await page.getByRole('link', { name: 'Add my AI key' }).click();
-    await page.waitForURL(/\/coach\/?$/);
-    await page.getByRole('heading', { name: 'Welcome to LuchoAI4Coaches' }).waitFor();
   });
 
   await step('home FAQ and footer link to the page', async () => {
@@ -110,23 +106,13 @@ for (const vp of [
   });
 
   await step('a full saved-plans list offers the subscription', async () => {
-    await page.route('https://api.anthropic.com/**', (route) =>
-      route.fulfill({
-        status: 200,
-        headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' },
-        body: JSON.stringify({
-          id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-opus-4-8',
-          content: [{ type: 'text', text: JSON.stringify({ weeklyGoal: 'Sixth plan', sessions: [] }) }],
-          stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 },
-        }),
-      }),
-    );
+    await mockGemini(page, () => JSON.stringify({ weeklyGoal: 'Sixth plan', sessions: [] }));
     const saved = [1, 2, 3, 4, 5].map((n) => ({
       id: `s${n}`, savedAt: '2026-12-01T10:00:00.000Z',
       plan: { weeklyGoal: `Saved ${n}`, sessions: [], generatedAt: '2026-12-01' },
     }));
     await seed({
-      luchoai4coaches_provider_config: JSON.stringify(OWN_KEY),
+      luchoai4coaches_provider_config: JSON.stringify(FREE),
       luchoai4coaches_team_profile: JSON.stringify(TEAM),
       luchoai4coaches_saved_plans: JSON.stringify(saved),
     });
@@ -140,7 +126,7 @@ for (const vp of [
     await noHScroll();
   });
 
-  if (freeTrialBuild) {
+  {
     await step('free plans used up: the training page offers more', async () => {
       await seed({
         luchoai4coaches_provider_config: JSON.stringify(FREE),
@@ -148,7 +134,7 @@ for (const vp of [
         luchoai4coaches_free_plans_used: '2',
       });
       await page.goto(`${base}/training/`);
-      await page.getByText('No free plans left. Add your own AI key to make more.').waitFor();
+      await page.getByText('No free plans left.', { exact: false }).waitFor();
       await page.getByRole('link', { name: 'Want more?' }).waitFor();
       if (!(await page.getByRole('button', { name: 'Make my plan' }).isDisabled())) {
         throw new Error('make plan should be disabled');
@@ -176,9 +162,32 @@ for (const vp of [
     });
   }
 
+  await step('a fresh visitor sees the free trial, with no field for an AI key', async () => {
+    await seed({});
+    await page.goto(`${base}/coach/`);
+    await page.getByRole('button', { name: 'Start free' }).waitFor();
+    if ((await page.locator('input, select').count()) > 0) throw new Error('a key field is back');
+    await page.screenshot({ path: `${SHOTS}/subscribe-${vp.name}-start.png` });
+    await noHScroll();
+  });
+
+  await step('trial used up and data deleted: the start screen still lets the coach in', async () => {
+    await seed({
+      luchoai4coaches_free_questions_used: '5',
+      luchoai4coaches_free_plans_used: '2',
+    });
+    await page.goto(`${base}/profile/`);
+    await page.getByText(/You have used your free questions and plans/).waitFor();
+    await page.getByRole('link', { name: 'See subscription options' }).waitFor();
+    await page.screenshot({ path: `${SHOTS}/subscribe-${vp.name}-start-used-up.png` });
+    await noHScroll();
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('heading', { level: 1, name: 'Tell us about your team' }).waitFor();
+  });
+
   await step('no page errors and nothing fetched from other sites', async () => {
     if (errors.length) throw new Error(errors.join(' | '));
-    const others = external.filter((u) => !u.startsWith('https://api.anthropic.com/'));
+    const others = external.filter((u) => !isGeminiRequest(u));
     if (others.length) throw new Error(`contacted ${others.join(', ')}`);
   });
   await context.close();

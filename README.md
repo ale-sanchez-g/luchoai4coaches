@@ -2,25 +2,27 @@
 
 Football coaching help for parents and other volunteers who coach a youth team, often with no
 football background. LuchoAI makes 4-week session plans that fit your squad size, session length
-and kit, answers coaching questions, and suggests game ideas, powered by your choice of AI
-provider. It is for the adult coach: nothing about an individual child is ever stored.
+and kit, answers coaching questions, and suggests game ideas. The AI runs on Google Gemini as a
+free trial, with a coach subscription coming soon. It is for the adult coach: nothing about an
+individual child is ever stored.
 
 Live: **https://ale-sanchez-g.github.io/luchoai4coaches/**
 
 ![LuchoAI home page](public/screenshot-home.png)
 
 The home page explains how LuchoAI works in four steps (switch on your AI assistant, tell us about
-your team, get a plan you can run, ask when you are stuck), says which parts need an AI key, and
+your team, get a plan you can run, ask when you are stuck), says which parts are free, and
 answers coaches' questions. It also has a short video tour recorded from the real app.
 
 ## Features
 
 - **Session plans** — A 4-week block made for your players' age, your squad size, session length and kit. Every drill says how to organise the group. Save up to 5 plans
 - **Ask the coach** — Ask what to run on Saturday, how to handle a child who will not join in, or how to share playing time fairly. It only talks football coaching, and points you to your club's welfare officer and safeguarding steps when you are worried about a child
-- **Game ideas** — Four new games every Monday (everyone with a ball, pairs, the whole group and something new) plus a match-day mission, following what you want to work on (no AI key needed)
+- **Game ideas** — Four new games every Monday (everyone with a ball, pairs, the whole group and something new) plus a match-day mission, following what you want to work on (always free)
 - **Your team** — One short form: age, squad size, level, how much you have coached, session length, kit and goals. There is no place for a child's name
 - **Privacy** — A plain-language page on what is saved on the device, what is sent to the AI company and where, with a button that deletes everything LuchoAI saved
-- **Multi-provider AI** — Choose from Anthropic Claude, OpenAI GPT, Google Gemini, or Hugging Face models
+- **Free trial** — 5 coach questions and 2 session plans per browser on Google Gemini, with no sign-up and no AI key
+- **Subscriptions (coming soon)** — A page describing the coach subscription (more than 5 saved plans, longer chats). Nothing is on sale yet
 
 ## Where it came from
 
@@ -29,20 +31,15 @@ single-player app for young footballers, and keeps its git history. Both sites a
 `ale-sanchez-g.github.io`, so they share one browser storage: this app saves everything under its
 own `luchoai4coaches_` keys and never reads or deletes what the single-player app saved.
 
-![AI Coach setup screen](public/screenshot-coach.png)
+![Free trial start screen](public/screenshot-coach.png)
 
-## AI Providers
+## The AI
 
-LuchoAI supports four AI providers. You choose your provider and model on first launch; your API key is stored only in your browser.
-
-| Provider | Models | Get a key |
-|---|---|---|
-| Anthropic (Claude) | Claude Opus 4.8, Sonnet 4.6, Haiku 4.5 | [console.anthropic.com](https://console.anthropic.com) |
-| OpenAI (GPT) | GPT-4o, GPT-4o mini, GPT-4 Turbo | [platform.openai.com](https://platform.openai.com) |
-| Google Gemini | Gemini 2.0 Flash, 1.5 Pro, 1.5 Flash | [aistudio.google.com](https://aistudio.google.com) |
-| Hugging Face | gpt-oss 120B, gpt-oss 20B, Llama 3.1 8B | [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens) |
-
-Hugging Face requests run on [Inference Providers](https://huggingface.co/docs/inference-providers), which bill against your account's monthly credits (free accounts get a small allowance). Llama 3.1 8B is gated: accept Meta's licence on its model page before using it.
+Coaches no longer bring their own AI key. Every question and plan goes to Google Gemini on the
+cheapest model (`gemini-3.5-flash-lite`), using a key baked into the build from the `GEMINI_KEY`
+secret, and each browser gets 5 questions and 2 plans. An AI key saved by an older version is
+deleted the next time the coach opens. The Anthropic, OpenAI and Hugging Face code in
+`src/lib/claude.ts` is kept for the coming subscription, but no screen reaches it.
 
 ## Quick Start
 
@@ -51,7 +48,8 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000), choose your AI provider, select a model, and enter your API key to start.
+Open [http://localhost:3000](http://localhost:3000) and tap **Start free**. The AI coach needs
+`GEMINI_KEY` in `.env.local` (see below); without it the start screen says the coach is off.
 
 ### Try a change before you deploy it
 
@@ -62,16 +60,16 @@ npm run preview -- --host  # also prints an address for a phone on the same Wi-F
 
 This builds the site exactly as the deploy does and serves it at the same addresses as GitHub
 Pages, so you can click through a change before pushing to `main`. Nothing is published. The
-"Try it free" button only appears if `GEMINI_KEY` is set when you run it.
+AI coach only works if `GEMINI_KEY` is set when you run it.
 
 ### Re-record the home page video
 
 ```bash
-NODE_ENV=production NEXT_PUBLIC_BASE_PATH= npm run build && npm run tour-video
+NODE_ENV=production NEXT_PUBLIC_BASE_PATH= GEMINI_KEY=AIza-tour npm run build && npm run tour-video
 ```
 
-The tour is recorded from the real app in a browser, with canned AI replies (no key, no real AI
-calls). It needs [ffmpeg](https://ffmpeg.org) and writes `public/video/how-luchoai-works.mp4`
+The tour is recorded from the real app in a browser, with canned AI replies (a stand-in key, no
+real AI calls). It needs [ffmpeg](https://ffmpeg.org) and writes `public/video/how-luchoai-works.mp4`
 plus its poster. Re-record it whenever a screen it shows changes. The recording then checks that
 the voice-over and captions are in sync (`node e2e/tour-video-sync.mjs` runs that check alone).
 
@@ -93,7 +91,7 @@ curl -fL -o ~/kokoro/voices/bf_emma.bin "$B/voices/bf_emma.bin"
 python scripts/tour-voice/generate.py --phonemes   # read how each line will be said
 python scripts/tour-voice/generate.py              # one MP3 per line, and its length
 HF_HUB_DISABLE_XET=1 python scripts/tour-voice/check_speech.py   # Whisper hears every word
-NODE_ENV=production NEXT_PUBLIC_BASE_PATH= npm run build && npm run tour-video
+NODE_ENV=production NEXT_PUBLIC_BASE_PATH= GEMINI_KEY=AIza-tour npm run build && npm run tour-video
 HF_HUB_DISABLE_XET=1 python scripts/tour-voice/check_speech.py --video public/video/how-luchoai-works.mp4
 ```
 
@@ -103,13 +101,13 @@ says wrongly with `SPOKEN` (a respelling, such as "IQ" read as "eye-Q") or `PHON
 
 ## Architecture
 
-Fully static Next.js site — no server. All AI calls go directly from the browser to the provider's API using the key you enter. The multi-provider routing lives in `src/lib/claude.ts`; provider definitions (models, key validation, hints) are in `src/lib/providers.ts`.
+Fully static Next.js site — no server. All AI calls go directly from the browser to Google Gemini with the free-trial key baked into the build. The AI client lives in `src/lib/claude.ts`; provider and model definitions are in `src/lib/providers.ts`.
 
 ```
 src/lib/
-  claude.ts      # Unified AI client — dispatches to the right provider SDK
+  claude.ts      # AI client: free-trial counting, guardrails, then the provider SDK
   providers.ts   # Provider + model definitions (name, logo, key hints)
-  storage.ts     # localStorage helpers — provider config, team profile, saved plans
+  storage.ts     # localStorage helpers — free-trial setup, team profile, saved plans
 ```
 
 ## Environment Variables
@@ -117,7 +115,7 @@ src/lib/
 No server-side secrets. For local development, create `.env.local` (gitignored):
 
 ```
-NEXT_PUBLIC_ANTHROPIC_API_KEY=sk-ant-...   # pre-fills the API key field for Anthropic
+GEMINI_KEY=AIza...                          # the free-trial key; without it the AI coach is off
 NEXT_PUBLIC_BASE_PATH=                      # leave empty for local dev
 ```
 
@@ -127,11 +125,11 @@ This app is deployed as a static site on GitHub Pages. Enable GitHub Pages in re
 
 Live URL: `https://ale-sanchez-g.github.io/luchoai4coaches/`
 
-The "Try it free" button (5 questions and 2 session plans, all on the cheapest Gemini model) only
-appears when the build has a Gemini key: add it as the repository secret `GEMINI_KEY` (the older
+The AI coach (5 questions and 2 session plans per browser, on the cheapest Gemini model) only
+works when the build has a Gemini key: add it as the repository secret `GEMINI_KEY` (the older
 name `GEMINI_FREE_API_KEY` still works) (**Settings → Secrets and variables → Actions**), restrict
 the key to the `https://ale-sanchez-g.github.io/luchoai4coaches/*` referrer and give it a low
-quota. Without it the site works with each coach's own AI key.
+quota. Without it the plans and coach pages say the AI coach is off; game ideas still work.
 
 ## Dependency security (Project Sentinel)
 

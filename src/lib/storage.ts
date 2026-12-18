@@ -22,6 +22,8 @@ import type { AIProviderConfig, SavedPlan, TeamProfile, TrainingPlan } from '@/t
 export const STORAGE_PREFIX = 'luchoai4coaches_';
 
 export const STORAGE_KEYS = {
+  // Written only by older versions, when coaches could bring their own key. Still listed so
+  // that copy is deleted.
   API_KEY: 'luchoai4coaches_api_key',
   TEAM_PROFILE: 'luchoai4coaches_team_profile',
   PROVIDER_CONFIG: 'luchoai4coaches_provider_config',
@@ -44,42 +46,31 @@ export const PLAYER_DATA_KEYS: readonly StorageKey[] = Object.values(STORAGE_KEY
   (key) => !KEPT_ON_DELETE.includes(key),
 );
 
-export function getApiKey(): string | null {
-  if (typeof window === 'undefined') return null;
-  return localStorage.getItem(STORAGE_KEYS.API_KEY);
-}
-
-export function setApiKey(key: string): void {
-  localStorage.setItem(STORAGE_KEYS.API_KEY, key);
-}
-
-export function clearApiKey(): void {
-  localStorage.removeItem(STORAGE_KEYS.API_KEY);
-}
-
+/**
+ * The free-trial setup, or null before the coach has started. Coaches can no longer bring their
+ * own AI key, so a key saved by an older version is deleted rather than left in the browser.
+ */
 export function getProviderConfig(): AIProviderConfig | null {
   if (typeof window === 'undefined') return null;
   const raw = localStorage.getItem(STORAGE_KEYS.PROVIDER_CONFIG);
-  if (raw) {
-    try {
-      return JSON.parse(raw) as AIProviderConfig;
-    } catch {
-      return null;
-    }
+  let config: AIProviderConfig | null = null;
+  try {
+    config = raw ? (JSON.parse(raw) as AIProviderConfig) : null;
+  } catch {
+    config = null;
   }
-  // Backwards compat: migrate old anthropic-only key
-  const legacyKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
-  if (legacyKey) {
-    return { provider: 'anthropic', model: 'claude-opus-4-8', apiKey: legacyKey };
+  if (config?.free === true) return config;
+  // Reading must still work in a browser that blocks deleting; the delete button reports that.
+  try {
+    clearProviderConfig();
+  } catch {
+    // Left in place: it is never used, and the next visit tries again.
   }
   return null;
 }
 
 export function setProviderConfig(config: AIProviderConfig): void {
   localStorage.setItem(STORAGE_KEYS.PROVIDER_CONFIG, JSON.stringify(config));
-  if (config.provider === 'anthropic') {
-    localStorage.setItem(STORAGE_KEYS.API_KEY, config.apiKey);
-  }
 }
 
 export function clearProviderConfig(): void {

@@ -111,7 +111,9 @@ validation:
         NEXT_PUBLIC_BASE_PATH: /luchoai4coaches
       required: true
       timeoutMinutes: 20
-    # The e2e scripts serve out/ at "/", so they need a build without the Pages base path.
+    # The e2e scripts serve out/ at "/", so they need a build without the Pages base path. The
+    # free trial is the only way to use the AI, so they also need a build with a free key: a
+    # stand-in, since every AI reply is mocked and the key is never sent anywhere.
     - id: e2e-build
       kind: command
       category: build
@@ -119,6 +121,7 @@ validation:
       env:
         NODE_ENV: production
         NEXT_PUBLIC_BASE_PATH: ''
+        GEMINI_KEY: AIza-e2e-stand-in
       required: true
       timeoutMinutes: 20
     - id: e2e

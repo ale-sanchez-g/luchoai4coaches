@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import Header from '@/components/Header';
 import Icon from '@/components/Icon';
 import { getFreeKey } from '@/lib/free-key';
@@ -8,7 +7,7 @@ import { ALWAYS_FREE, subscriptionOptions } from '@/lib/subscriptions';
 
 export const metadata: Metadata = {
   title: 'Subscriptions — LuchoAI4Coaches',
-  description: 'Free trial, your own AI key, and a coach subscription coming soon.',
+  description: 'The free trial, and a coach subscription coming soon.',
 };
 
 export default function SubscribePage() {
@@ -23,11 +22,11 @@ export default function SubscribePage() {
           <h1 className="text-2xl font-bold text-gray-800">Want more from your AI coach?</h1>
           <p className="mt-1 text-gray-600">
             LuchoAI4Coaches is free to try. A subscription for coaches who want more saved plans
-            and longer chats is coming soon.
+            and longer chats is coming soon. Until then, the game ideas stay free for everyone.
           </p>
         </div>
 
-        <ul className="grid gap-4 md:grid-cols-3">
+        <ul className="grid gap-4 md:grid-cols-2">
           {options.map((option) => (
             <li
               key={option.title}
@@ -65,7 +64,7 @@ export default function SubscribePage() {
 
         <section aria-labelledby="free-heading" className="space-y-2">
           <h2 id="free-heading" className="text-lg font-bold text-gray-800">
-            Always free, whichever you choose
+            Always free
           </h2>
           <ul className="flex flex-wrap gap-2">
             {ALWAYS_FREE.map((item) => (
@@ -77,25 +76,6 @@ export default function SubscribePage() {
               </li>
             ))}
           </ul>
-        </section>
-
-        <section
-          aria-labelledby="now-heading"
-          className="space-y-3 rounded-2xl bg-pitch-dark p-5 text-white"
-        >
-          <h2 id="now-heading" className="text-lg font-bold">
-            Need more today?
-          </h2>
-          <p className="text-sm text-green-50">
-            Add your own AI key and there is no limit on questions or plans. Open the coach and
-            pick your AI company. On the free trial, tap Switch first.
-          </p>
-          <Link
-            href="/coach"
-            className="inline-block rounded-lg bg-white px-4 py-3 text-sm font-semibold text-pitch-dark hover:bg-green-50"
-          >
-            Add my AI key
-          </Link>
         </section>
 
         <section aria-labelledby="interest-heading" className="space-y-2">

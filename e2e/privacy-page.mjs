@@ -44,10 +44,10 @@ await new Promise((r) => server.listen(0, r));
 const base = `http://localhost:${server.address().port}`;
 
 // The page only describes the free trial when the build has the free key.
-const FREE_TRIAL = fs
+const HAS_FREE_TRIAL = fs
   .readFileSync(path.join(OUT, 'privacy/index.html'), 'utf8')
-  .includes('Try it free');
-console.log(FREE_TRIAL ? 'This build has the free trial' : 'This build has no free trial');
+  .includes('The free trial needs no account');
+console.log(HAS_FREE_TRIAL ? 'This build has the free trial' : 'This build has no free trial');
 
 const VIEWPORTS = [
   { name: 'small-320', width: 320, height: 568 },
@@ -55,7 +55,7 @@ const VIEWPORTS = [
   { name: 'desktop', width: 1280, height: 800 },
 ];
 
-const ROUTES = ['/', '/coach/', '/training/', '/games/', '/profile/', '/privacy/'];
+const ROUTES = ['/', '/coach/', '/training/', '/games/', '/profile/', '/privacy/', '/subscribe/'];
 
 const PLAYER_KEYS = [
   'luchoai4coaches_api_key',
@@ -94,11 +94,11 @@ function plan(goal) {
 
 const RETURNING_COACH = {
   luchoai4coaches_provider_config: JSON.stringify({
-    provider: 'anthropic',
-    model: 'claude-opus-4-8',
-    apiKey: 'sk-ant-e2e',
+    provider: 'gemini',
+    model: 'gemini-3.5-flash-lite',
+    apiKey: '',
+    free: true,
   }),
-  luchoai4coaches_api_key: 'sk-ant-e2e',
   luchoai4coaches_team_profile: JSON.stringify({
     teamName: 'Tigers',
     age: 9,
@@ -207,9 +207,9 @@ for (const vp of VIEWPORTS) {
       (await page.locator('#delete button').count()) === 0,
       'a delete button with nothing to delete',
     );
-    const freeText = await page.getByText(/Try it free/).count();
+    const freeText = await page.getByText(/free trial needs no account/).count();
     assert(
-      FREE_TRIAL ? freeText > 0 : freeText === 0,
+      HAS_FREE_TRIAL ? freeText > 0 : freeText === 0,
       `free-trial wording shown ${freeText} times`,
     );
     await noSideScroll(page);
@@ -238,7 +238,7 @@ for (const vp of VIEWPORTS) {
       const lines = await savedLines(page);
       const expected = [
         'A team profile',
-        'An AI key for Anthropic (Claude)',
+        'Your free trial has started (no key saved)',
         '2 saved training plans',
       ];
       assert(
@@ -271,7 +271,7 @@ for (const vp of VIEWPORTS) {
         await deleteButton.evaluate((el) => el === document.activeElement),
         'focus not returned',
       );
-      assert((await storedKeys(page)).length === 5, 'Cancel changed what is saved');
+      assert((await storedKeys(page)).length === 4, 'Cancel changed what is saved');
 
       await deleteButton.click();
       await yes.click();
@@ -329,6 +329,30 @@ await step('the delete works with the keyboard alone', async () => {
   await context.close();
 });
 
+// Coaches can no longer bring their own key: one saved by an older version is deleted, not used.
+await step('an AI key saved by an older version is deleted, and the coach starts afresh', async () => {
+  const { context, outside, errors } = await newContext(VIEWPORTS[1], {
+    luchoai4coaches_provider_config: JSON.stringify({
+      provider: 'anthropic',
+      model: 'claude-opus-4-8',
+      apiKey: 'sk-ant-old-key',
+    }),
+    luchoai4coaches_api_key: 'sk-ant-old-key',
+  });
+  const page = await context.newPage();
+  await page.goto(`${base}/coach/`, { waitUntil: 'networkidle' });
+  await page.getByRole('heading', { name: 'Welcome to LuchoAI4Coaches' }).waitFor();
+  const left = await page.evaluate(() =>
+    ['luchoai4coaches_provider_config', 'luchoai4coaches_api_key'].filter(
+      (key) => localStorage.getItem(key) !== null,
+    ),
+  );
+  assert(left.length === 0, `old key still saved under ${left.join(', ')}`);
+  assert(outside.length === 0, `contacted ${outside.join(', ')}`);
+  assert(errors.length === 0, errors.join('; '));
+  await context.close();
+});
+
 // The single-player LuchoAI app is served from the same origin, so it shares localStorage. The
 // delete button deletes this app's data only, and never lists the other app's.
 const PLAYER_APP = {
@@ -354,7 +378,11 @@ await step('the single-player app’s data on the same site is not listed or del
   await page.goto(`${base}/privacy/`, { waitUntil: 'networkidle' });
   await page.locator('#delete li').first().waitFor();
   const lines = await savedLines(page);
-  const ownLines = ['A team profile', 'An AI key for Anthropic (Claude)', '2 saved training plans'];
+  const ownLines = [
+    'A team profile',
+    'Your free trial has started (no key saved)',
+    '2 saved training plans',
+  ];
   assert(
     JSON.stringify(lines) === JSON.stringify(ownLines),
     `saved lines ${JSON.stringify(lines)}`,
@@ -379,7 +407,7 @@ await step('the single-player app’s data on the same site is not listed or del
   await context.close();
 });
 
-await step('the home page and the AI key screen lead to the privacy page', async () => {
+await step('the home page and the start screen lead to the privacy page', async () => {
   const { context, errors } = await newContext(VIEWPORTS[1]);
   const page = await context.newPage();
   const fromHome = [

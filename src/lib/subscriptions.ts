@@ -32,34 +32,17 @@ export function subscriptionOptions(freeTrial: boolean): SubscriptionOption[] {
       ],
     });
   }
-  options.push(
-    {
-      title: 'Your own AI key',
-      icon: 'bolt',
-      status: 'now',
-      summary: 'Bring a key from Anthropic, OpenAI, Google or Hugging Face.',
-      points: [
-        'As many questions and plans as you like',
-        'Pick the AI model you prefer',
-        'The AI company bills you directly for what you use',
-      ],
-    },
-    {
-      title: 'Coach subscription',
-      icon: 'trophy',
-      status: 'soon',
-      summary: 'For coaches who use LuchoAI4Coaches every week.',
-      points: [
-        `Keep more than ${MAX_SAVED_PLANS} session plans`,
-        'Longer chats with your AI coach',
-        'No AI key to set up',
-      ],
-    },
-  );
+  options.push({
+    title: 'Coach subscription',
+    icon: 'trophy',
+    status: 'soon',
+    summary: 'For coaches who use LuchoAI4Coaches every week.',
+    points: [`Keep more than ${MAX_SAVED_PLANS} session plans`, 'Longer chats with your AI coach'],
+  });
   return options;
 }
 
-/** Shared by every option: free whichever way a coach chooses. */
+/** Free for everyone, with or without the free trial or a subscription. */
 export const ALWAYS_FREE = [
   'Weekly game ideas',
   'Your team profile',
