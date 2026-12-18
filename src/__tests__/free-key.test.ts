@@ -1,4 +1,11 @@
-import { encodeFreeKey, decodeFreeKey, FREE_PLAN_LIMIT, FREE_QUESTION_LIMIT } from '@/lib/free-key';
+import {
+  cleanFreeKey,
+  decodeFreeKey,
+  describeBadFreeKey,
+  encodeFreeKey,
+  FREE_PLAN_LIMIT,
+  FREE_QUESTION_LIMIT,
+} from '@/lib/free-key';
 import { getFreePlansLeft, getFreeQuestionsLeft, spendFreePlan, spendFreeQuestion } from '@/lib/storage';
 
 describe('free key', () => {
@@ -6,6 +13,26 @@ describe('free key', () => {
     const encoded = encodeFreeKey('AIzaSyExampleKey1234567890');
     expect(encoded).not.toContain('AIza');
     expect(decodeFreeKey(encoded)).toBe('AIzaSyExampleKey1234567890');
+  });
+
+  const KEY = `AIza${'x'.repeat(35)}`;
+
+  it.each([
+    ['a trailing newline', `${KEY}\n`],
+    ['spaces around it', `  ${KEY} `],
+    ['double quotes', `"${KEY}"`],
+    ['single quotes and a newline', `'${KEY}'\r\n`],
+  ])('cleans a secret pasted with %s', (_, raw) => {
+    expect(cleanFreeKey(raw)).toBe(KEY);
+  });
+
+  it('says why a value cannot be a Gemini key, without repeating it', () => {
+    expect(describeBadFreeKey(KEY)).toBeNull();
+    expect(describeBadFreeKey('')).toBeNull();
+    expect(describeBadFreeKey('sk-ant-123')).toMatch(/does not start with "AIza"/);
+    expect(describeBadFreeKey(KEY.slice(0, 30))).toMatch(/30 characters long, not 39/);
+    expect(describeBadFreeKey(`${KEY.slice(0, 38)}!`)).toMatch(/character other than/);
+    expect(describeBadFreeKey('sk-ant-123')).not.toContain('sk-ant');
   });
 
   it('is unavailable when the build had no key', () => {
