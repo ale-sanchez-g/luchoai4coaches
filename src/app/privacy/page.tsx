@@ -24,8 +24,8 @@ import {
 import type { PrivacyPoint } from '@/lib/privacy';
 
 export const metadata: Metadata = {
-  title: 'Privacy — LuchoAI',
-  description: 'What LuchoAI saves, where it goes and how to delete it.',
+  title: 'Privacy — LuchoAI4Coaches',
+  description: 'What LuchoAI4Coaches saves, where it goes and how to delete it.',
 };
 
 const CARD = 'rounded-2xl border border-gray-200 bg-white p-5 shadow-sm';
@@ -69,7 +69,7 @@ export default function PrivacyPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-800">Privacy</h1>
           <p className="mt-1 text-gray-600">
-            What LuchoAI saves, where it goes and how to delete it.
+            What LuchoAI4Coaches saves, where it goes and how to delete it.
           </p>
           <p className="mt-1 text-xs text-gray-500">
             Last updated <time dateTime={PRIVACY_UPDATED.iso}>{PRIVACY_UPDATED.label}</time>
@@ -105,7 +105,7 @@ export default function PrivacyPage() {
 
         <section aria-labelledby="saved-heading" className="space-y-4">
           <h2 id="saved-heading" className={SECTION_TITLE}>
-            What LuchoAI saves on this device
+            What LuchoAI4Coaches saves on this device
           </h2>
           <p className="text-sm text-gray-700">
             Everything is saved in this browser on this device, not on the internet.
@@ -128,14 +128,14 @@ export default function PrivacyPage() {
             What leaves this device
           </h2>
           <p className="text-sm text-gray-700">
-            LuchoAI has no server of its own. When the coach answers, this device sends the
+            LuchoAI4Coaches has no server of its own. When the coach answers, this device sends the
             question straight to the AI company and shows you the reply.
           </p>
           <div className={`${CARD} space-y-3`}>
             <PointList points={SENT} />
             <p className="text-sm text-gray-700">{PROFILE_SENT}</p>
             <p className="text-sm text-gray-700">
-              LuchoAI also sends its own coaching instructions and football guides. They say
+              LuchoAI4Coaches also sends its own coaching instructions and football guides. They say
               nothing about you.
             </p>
             <p className="text-sm text-gray-700">
@@ -171,13 +171,13 @@ export default function PrivacyPage() {
             Visiting the website
           </h2>
           <p className="text-sm text-gray-700">
-            LuchoAI is hosted on GitHub Pages. Like most websites, GitHub keeps a record of
+            LuchoAI4Coaches is hosted on GitHub Pages. Like most websites, GitHub keeps a record of
             visitors’ internet addresses (IP addresses) to keep its service secure.{' '}
             <ExternalLink href={GITHUB_PRIVACY_URL}>GitHub privacy statement</ExternalLink>
           </p>
           <p className="text-sm text-gray-700">
-            LuchoAI adds no adverts, analytics, trackers or cookies, and opening a page loads
-            nothing from other companies.
+            LuchoAI4Coaches adds no adverts, analytics, trackers or cookies, and opening a page
+            loads nothing from other companies.
           </p>
         </section>
 
@@ -205,11 +205,11 @@ export default function PrivacyPage() {
             Changes and questions
           </h2>
           <p className="text-sm text-gray-700">
-            If LuchoAI changes how it handles information, this page will change too, with a new
-            date at the top.
+            If LuchoAI4Coaches changes how it handles information, this page will change too, with a
+            new date at the top.
           </p>
           <p className="text-sm text-gray-700">
-            LuchoAI’s code is public on GitHub, so anyone can check what this page says.
+            LuchoAI4Coaches’ code is public on GitHub, so anyone can check what this page says.
             You can ask a question there too. Questions on GitHub are public, so don’t include
             personal details.{' '}
             <ExternalLink href={PROJECT_ISSUES_URL}>Ask a question on GitHub</ExternalLink>

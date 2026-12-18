@@ -104,7 +104,7 @@ for (const vp of [
     );
     expect(over <= 0, `horizontal scroll of ${over}px`);
   };
-  const video = page.getByLabel('Video: how LuchoAI works');
+  const video = page.getByLabel('Video: how LuchoAI4Coaches works');
   const playButton = page.getByRole('button', {
     name: /^Watch how it works \d+:\d\d · with sound$/,
   });
@@ -114,7 +114,7 @@ for (const vp of [
 
   await page.goto(`${base}/`, { waitUntil: 'networkidle' });
 
-  await step('the first screen says what LuchoAI is, with Get started on it', async () => {
+  await step('the first screen says what LuchoAI4Coaches is, with Get started on it', async () => {
     const title = 'Never wonder what to run at training again';
     await page.getByRole('heading', { level: 1, name: title }).waitFor();
     const start = await page.getByRole('link', { name: 'Get started' }).first().boundingBox();
@@ -123,6 +123,21 @@ for (const vp of [
     await noHScroll();
     await shot('1-first-screen');
     await shot('2-full', true);
+  });
+
+  await step('the header says LuchoAI4Coaches and the page links to the players’ app', async () => {
+    const brand = page.getByRole('banner').getByRole('link', { name: 'LuchoAI4Coaches home' });
+    expect(await brand.isVisible(), 'the LuchoAI4Coaches name is not in the header');
+    const section = page.getByRole('region', { name: 'Something for your players' });
+    const link = section.getByRole('link', { name: /Open LuchoAI, the app for players/ });
+    await link.scrollIntoViewIfNeeded();
+    expect(
+      (await link.getAttribute('href')) === 'https://ale-sanchez-g.github.io/luchoAI/',
+      'the players’ app link goes somewhere else',
+    );
+    expect((await link.getAttribute('target')) === '_blank', 'the players’ app link replaces us');
+    await noHScroll();
+    await section.screenshot({ path: `${SHOTS}/home-${vp.name}-players-app.png` });
   });
 
   await step('the video shows its poster and downloads nothing until it is played', async () => {

@@ -74,7 +74,7 @@ describe('HowItWorksVideo', () => {
   afterEach(() => play.mockRestore());
 
   const video = (): HTMLVideoElement =>
-    screen.getByLabelText('Video: how LuchoAI works') as HTMLVideoElement;
+    screen.getByLabelText('Video: how LuchoAI4Coaches works') as HTMLVideoElement;
 
   it('shows the poster and downloads nothing until play is pressed', () => {
     render(<HowItWorksVideo />);

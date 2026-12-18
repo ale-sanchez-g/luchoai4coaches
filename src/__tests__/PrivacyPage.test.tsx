@@ -21,7 +21,7 @@ describe('PrivacyPage', () => {
     const { container } = render(<PrivacyPage />);
     expect(screen.getByRole('heading', { level: 1, name: 'Privacy' })).toBeInTheDocument();
     expect(
-      screen.getByText(/What LuchoAI saves, where it goes and how to delete it/),
+      screen.getByText(/What LuchoAI4Coaches saves, where it goes and how to delete it/),
     ).toBeVisible();
     const time = container.querySelector('time');
     expect(time).toHaveAttribute('dateTime', PRIVACY_UPDATED.iso);
@@ -35,7 +35,7 @@ describe('PrivacyPage', () => {
       .map((heading) => heading.textContent?.trim());
     expect(sections).toEqual([
       'The short version',
-      'What LuchoAI saves on this device',
+      'What LuchoAI4Coaches saves on this device',
       'What leaves this device',
       'Visiting the website',
       'You are in charge',

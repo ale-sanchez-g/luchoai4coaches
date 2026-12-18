@@ -6,8 +6,8 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'LuchoAI — Football coaching help for volunteer coaches',
-  appleWebApp: { capable: true, title: 'LuchoAI', statusBarStyle: 'default' },
+  title: 'LuchoAI4Coaches — Football coaching help for volunteer coaches',
+  appleWebApp: { capable: true, title: 'LuchoAI4Coaches', statusBarStyle: 'default' },
   description:
     'An AI assistant for parents and volunteers who coach youth football. Session plans for your squad, game ideas, and answers to coaching questions.',
 };

@@ -120,7 +120,7 @@ describe('app/manifest.ts', () => {
 
   it('describes an installable app in the brand colour', () => {
     const manifest = load();
-    expect(manifest.short_name).toBe('LuchoAI');
+    expect(manifest.short_name).toBe('LuchoAI4Coaches');
     expect(manifest.display).toBe('standalone');
     expect(manifest.theme_color).toBe('#1a7f3c');
     expect(manifest.background_color).toBe('#1a7f3c');
@@ -150,8 +150,8 @@ describe('app/manifest.ts', () => {
 
 describe('page metadata', () => {
   it.each([
-    ['@/app/games/page', 'Game ideas — LuchoAI'],
-    ['@/app/privacy/page', 'Privacy — LuchoAI'],
+    ['@/app/games/page', 'Game ideas — LuchoAI4Coaches'],
+    ['@/app/privacy/page', 'Privacy — LuchoAI4Coaches'],
   ])('%s sets the tab title', (modulePath, title) => {
     const { metadata } = loadWithBasePath<{ metadata: Metadata }>(modulePath, '');
     expect(metadata.title).toBe(title);

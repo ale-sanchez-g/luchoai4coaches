@@ -45,7 +45,7 @@ export default function CoachPage() {
                   `${teamProfile.squadSize} players, about ${teamProfile.age}`,
                   SKILL_LEVEL_LABELS[teamProfile.skillLevel].title,
                 ].join(' · ')
-              : 'Chatting with LuchoAI'}
+              : 'Chatting with LuchoAI4Coaches'}
           </p>
           <div className="flex flex-shrink-0 items-center gap-2">
             <span className="flex items-center gap-1 text-xs text-pitch-dark">

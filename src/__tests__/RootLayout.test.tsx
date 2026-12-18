@@ -22,11 +22,11 @@ describe('RootLayout', () => {
   });
 
   it('names the app in the browser tab and when saved to a phone home screen', () => {
-    expect(metadata.title).toBe('LuchoAI — Football coaching help for volunteer coaches');
+    expect(metadata.title).toBe('LuchoAI4Coaches — Football coaching help for volunteer coaches');
     expect(metadata.description).toMatch(/parents and volunteers who coach youth football/);
     expect(metadata.appleWebApp).toEqual({
       capable: true,
-      title: 'LuchoAI',
+      title: 'LuchoAI4Coaches',
       statusBarStyle: 'default',
     });
   });

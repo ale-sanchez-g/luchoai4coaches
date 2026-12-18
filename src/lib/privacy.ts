@@ -4,7 +4,7 @@ import { FREE_PLAN_LIMIT, FREE_QUESTION_LIMIT } from './free-key';
 import { MAX_SAVED_PLANS, STORAGE_KEYS } from './storage';
 import type { StorageKey } from './storage';
 
-/** Change this whenever what LuchoAI saves, or what it sends and where, changes. */
+/** Change this whenever what LuchoAI4Coaches saves, or what it sends and where, changes. */
 export const PRIVACY_UPDATED = { iso: '2026-12-14', label: '14 December 2026' };
 
 export interface PrivacyPoint {
@@ -14,7 +14,7 @@ export interface PrivacyPoint {
 
 export interface SavedItem extends PrivacyPoint {
   icon: IconName;
-  /** The storage keys this item covers. privacy.test.ts checks every key LuchoAI writes is here. */
+  /** The storage keys this item covers. privacy.test.ts checks every key this app writes is here. */
   keys: readonly StorageKey[];
 }
 
@@ -27,12 +27,12 @@ export interface CompanyPolicy {
 export const SHORT_VERSION: PrivacyPoint[] = [
   {
     title: 'No sign-up.',
-    text: 'LuchoAI never asks for an email address, a password or a phone number.',
+    text: 'LuchoAI4Coaches never asks for an email address, a password or a phone number.',
   },
   {
     title: 'Saved on this device.',
     text:
-      'Your team profile and plans stay in this browser. LuchoAI has no server of its ' +
+      'Your team profile and plans stay in this browser. LuchoAI4Coaches has no server of its ' +
       'own to send them to, so the people who make it never see them.',
   },
   {
@@ -44,20 +44,20 @@ export const SHORT_VERSION: PrivacyPoint[] = [
   {
     title: 'No children’s names.',
     text:
-      'LuchoAI saves one team: its usual age, size and what you want to work on. It has no ' +
-      'place for a child’s name, photo or any detail about an individual child.',
+      'LuchoAI4Coaches saves one team: its usual age, size and what you want to work on. It has ' +
+      'no place for a child’s name, photo or any detail about an individual child.',
   },
   {
     title: 'No ads, no tracking.',
-    text: 'LuchoAI has no adverts, no analytics and no cookies.',
+    text: 'LuchoAI4Coaches has no adverts, no analytics and no cookies.',
   },
   {
     title: 'Delete it any time.',
-    text: 'The button at the bottom of this page deletes everything LuchoAI saved here.',
+    text: 'The button at the bottom of this page deletes everything LuchoAI4Coaches saved here.',
   },
 ];
 
-/** What LuchoAI keeps in this browser. Only builds with the free trial keep a count of it. */
+/** What this app keeps in this browser. Only builds with the free trial keep a count of it. */
 export function savedItems(freeTrial: boolean): SavedItem[] {
   const items: SavedItem[] = [
     {
@@ -66,15 +66,15 @@ export function savedItems(freeTrial: boolean): SavedItem[] {
       text:
         'An optional team name, the usual age and number of players, the team’s level, how ' +
         'much you have coached, session length, the kit you have and what you want to work ' +
-        'on. LuchoAI uses it to fit advice and plans to your team.',
+        'on. LuchoAI4Coaches uses it to fit advice and plans to your team.',
       keys: [STORAGE_KEYS.TEAM_PROFILE],
     },
     {
       icon: 'robot',
       title: 'Your AI company and key',
       text:
-        'The AI company and model that were picked, and the AI key, so LuchoAI can ask that ' +
-        'AI your questions.' +
+        'The AI company and model that were picked, and the AI key, so LuchoAI4Coaches can ask ' +
+        'that AI your questions.' +
         (freeTrial ? ' “Try it free” saves no key.' : ''),
       keys: [STORAGE_KEYS.PROVIDER_CONFIG, STORAGE_KEYS.API_KEY],
     },
@@ -154,8 +154,8 @@ export const AI_COMPANY_POLICIES: Record<AIProvider, CompanyPolicy> = {
 };
 
 export const FREE_TRIAL_NOTE =
-  '“Try it free” uses Google Gemini with LuchoAI’s own key, so free questions and plans go ' +
-  'to Google.';
+  '“Try it free” uses Google Gemini with LuchoAI4Coaches’ own key, so free questions and plans ' +
+  'go to Google.';
 
 export const COMPANY_RULES =
   'Each company has its own rules about how long it keeps what it receives, whether its staff ' +
@@ -193,8 +193,8 @@ export const CONTROLS: PrivacyPoint[] = [
   {
     title: 'What an AI company already has.',
     text:
-      'LuchoAI can’t delete it, because LuchoAI never had it. If you used your own key, ask ' +
-      'that company through the account the key came from.',
+      'LuchoAI4Coaches can’t delete it, because it never had it. If you used your own ' +
+      'key, ask that company through the account the key came from.',
   },
 ];
 
@@ -212,8 +212,8 @@ export function parentPoints(freeTrial: boolean): PrivacyPoint[] {
             title: '“Try it free” needs no account.',
             text:
               `It sends up to ${FREE_QUESTION_LIMIT} questions and ${FREE_PLAN_LIMIT} plans to ` +
-              'Google with LuchoAI’s own key. To choose the company yourself, add your own key ' +
-              'instead.',
+              'Google with LuchoAI4Coaches’ own key. To choose the company yourself, add your ' +
+              'own key instead.',
           },
         ]
       : []),
@@ -225,11 +225,11 @@ export function parentPoints(freeTrial: boolean): PrivacyPoint[] {
         'mistakes”.',
     },
     {
-      title: 'LuchoAI is not a safeguarding service.',
+      title: 'LuchoAI4Coaches is not a safeguarding service.',
       text:
-        'Nobody at LuchoAI reads your chats and LuchoAI alerts no one. If you are worried ' +
-        'about a child, follow your club’s safeguarding procedure and speak to its welfare ' +
-        'officer.',
+        'Nobody at LuchoAI4Coaches reads your chats and it alerts no one. If you are ' +
+        'worried about a child, follow your club’s safeguarding procedure and speak to its ' +
+        'welfare officer.',
     },
   ];
 }

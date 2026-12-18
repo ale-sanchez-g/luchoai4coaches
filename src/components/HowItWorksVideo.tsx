@@ -64,7 +64,7 @@ export default function HowItWorksVideo() {
             onVolumeChange={(e) => {
               if (!e.currentTarget.muted) setSilent(false);
             }}
-            aria-label="Video: how LuchoAI works"
+            aria-label="Video: how LuchoAI4Coaches works"
             className="h-full w-full object-contain"
           />
           {!started && (

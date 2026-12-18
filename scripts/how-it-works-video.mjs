@@ -1,4 +1,4 @@
-// Records the "How LuchoAI works" video shown on the home page, from the real app in a browser.
+// Records the "How LuchoAI4Coaches works" video shown on the home page, from the real app in a browser.
 //
 // Usage: NODE_ENV=production NEXT_PUBLIC_BASE_PATH= npm run build && npm run tour-video
 // Build without GEMINI_FREE_API_KEY: the "Try it free" button only exists on some builds, so the
@@ -185,7 +185,7 @@ function stageHtml() {
       `<span><b>${title}</b><small>${STEP_NOTES[i]}</small></span></li>`,
   ).join('');
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>LuchoAI tour</title>
+<html lang="en"><head><meta charset="utf-8"><title>LuchoAI4Coaches tour</title>
 <link rel="stylesheet" href="${appCss}">
 <style>
   html, body { margin: 0; overflow: hidden; background: #0f5a2b; }
@@ -272,7 +272,7 @@ function stageHtml() {
     <div id="kicker" class="fade"><span class="num"></span><span id="kicker-text"></span></div>
     <div id="text" class="fade"></div>
   </div>
-  <iframe id="app" name="app" title="LuchoAI"></iframe>
+  <iframe id="app" name="app" title="LuchoAI4Coaches"></iframe>
   <div id="finger"><div class="ring"></div><div class="dot"></div></div>
   <div id="intro" class="card">
     <img src="/icons/ball.svg" width="72" height="72" alt="">
@@ -542,7 +542,7 @@ try {
   await tap(app.getByRole('link', { name: 'Get started' }).first());
 
   // Step 1: the AI key. A step's title is said while its first screen settles.
-  await heading('Welcome to LuchoAI');
+  await heading('Welcome to LuchoAI4Coaches');
   if (await app.getByRole('button', { name: 'Try it free' }).count()) {
     throw new Error('this build has the free trial: rebuild without GEMINI_FREE_API_KEY');
   }

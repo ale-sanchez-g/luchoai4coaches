@@ -28,7 +28,7 @@ describe('HomePage', () => {
     else process.env.NEXT_PUBLIC_FREE_KEY_ENC = savedKey;
   });
 
-  it('says what LuchoAI is and who it is for', () => {
+  it('says what LuchoAI4Coaches is and who it is for', () => {
     render(<HomePage />);
     expect(
       screen.getByRole('heading', {
@@ -38,6 +38,20 @@ describe('HomePage', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('For parents who coach their child’s team')).toBeInTheDocument();
     expect(screen.queryByText(/aged 8 to 18/)).toBeNull();
+  });
+
+  it('names this app LuchoAI4Coaches, apart from the LuchoAI app for players', () => {
+    render(<HomePage />);
+    expect(within(screen.getByRole('banner')).getByRole('link', { name: 'LuchoAI4Coaches home' }))
+      .toBeInTheDocument();
+    const playerLinks = [
+      screen.getByRole('link', { name: /Open LuchoAI, the app for players/ }),
+      screen.getByRole('link', { name: /LuchoAI for players/ }),
+    ];
+    for (const link of playerLinks) {
+      expect(link).toHaveAttribute('href', 'https://ale-sanchez-g.github.io/luchoAI/');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    }
   });
 
   it('has the menu, so every page is one tap away', () => {
@@ -142,7 +156,7 @@ describe('HomePage', () => {
       s.textContent?.replace(/\+$/, ''),
     );
     expect(questions).toEqual([
-      'Who is LuchoAI for?',
+      'Who is LuchoAI4Coaches for?',
       'What is an AI key?',
       'Does it cost anything?',
       'Where is my information saved?',

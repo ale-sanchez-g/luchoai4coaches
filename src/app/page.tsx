@@ -34,6 +34,9 @@ interface Question {
 
 const PRIVACY_LINK = { href: '/privacy', text: 'Read the privacy page' };
 
+// The single-player app is a separate site with its own saved data: this page only links to it.
+const PLAYER_APP_URL = 'https://ale-sanchez-g.github.io/luchoAI/';
+
 const KEY_COMPANIES = 'Claude, OpenAI, Gemini or Hugging Face';
 
 // The free trial only exists in builds made with the deploy's free key, so the page only
@@ -126,8 +129,8 @@ const COACH_POINTS: Point[] = [
   {
     title: 'No children’s details.',
     text:
-      'LuchoAI has no place for a child’s name, photo or health details, so there is nothing ' +
-      'about an individual child to protect or lose.',
+      'LuchoAI4Coaches has no place for a child’s name, photo or health details, so there is ' +
+      'nothing about an individual child to protect or lose.',
   },
   {
     title: 'It sticks to coaching.',
@@ -148,7 +151,7 @@ const COACH_POINTS: Point[] = [
   {
     title: 'An AI can get things wrong.',
     text:
-      'LuchoAI is not a qualified coach, a first-aider or a safeguarding service. Check ' +
+      'LuchoAI4Coaches is not a qualified coach, a first-aider or a safeguarding service. Check ' +
       'anything important with your club or federation, and follow their rules.',
   },
 ];
@@ -156,7 +159,7 @@ const COACH_POINTS: Point[] = [
 function questions(freeTrial: boolean): Question[] {
   return [
     {
-      question: 'Who is LuchoAI for?',
+      question: 'Who is LuchoAI4Coaches for?',
       answer:
         'Parents and other volunteers who coach a youth football team and are not sure what ' +
         'to run at training. You do not need to have played. It suits teams from about 5 to ' +
@@ -165,15 +168,15 @@ function questions(freeTrial: boolean): Question[] {
     {
       question: 'What is an AI key?',
       answer:
-        'A code, a bit like a password, from an AI company such as Anthropic (Claude), ' +
-        'OpenAI, Google (Gemini) or Hugging Face. It lets LuchoAI ask that AI for coaching ' +
-        'tips. You make one on the company’s website and paste it in once.',
+        'A code, a bit like a password, from an AI company such as Anthropic (Claude), OpenAI, ' +
+        'Google (Gemini) or Hugging Face. It lets LuchoAI4Coaches ask that AI for coaching tips. ' +
+        'You make one on the company’s website and paste it in once.',
     },
     {
       question: 'Does it cost anything?',
       answer:
-        'LuchoAI is free, and so are the game ideas. The coach and session plans use your AI ' +
-        'key, and the AI company may charge for that.' +
+        'LuchoAI4Coaches is free, and so are the game ideas. The coach and session plans use ' +
+        'your AI key, and the AI company may charge for that.' +
         (freeTrial
           ? ` You can try ${FREE_QUESTION_LIMIT} questions and ${FREE_PLAN_LIMIT} session ` +
             'plans for free first.'
@@ -249,8 +252,8 @@ export default function HomePage() {
                 Never wonder what to run at training again
               </h1>
               <p className="mt-4 max-w-xl text-lg text-green-50">
-                LuchoAI makes a session plan that fits your squad, your time and your kit. It
-                shows you how to set up each drill, answers coaching questions and gives you new
+                LuchoAI4Coaches makes a session plan that fits your squad, your time and your kit.
+                It shows you how to set up each drill, answers coaching questions and gives you new
                 game ideas every week.
               </p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -342,6 +345,31 @@ export default function HomePage() {
           </div>
         </section>
 
+        <section aria-labelledby="players-app-heading" className="bg-white">
+          <div className={`${SECTION} sm:flex sm:items-start sm:gap-6`}>
+            <Icon name="runner" size={56} />
+            <div className="mt-3 sm:mt-0">
+              <h2 id="players-app-heading" className={SECTION_TITLE}>
+                Something for your players
+              </h2>
+              <p className="mt-2 max-w-2xl text-gray-700">
+                LuchoAI4Coaches is for you, the coach. LuchoAI is a separate app made for young
+                players who want to practise and improve between sessions. Share the link with
+                their parents, so they can decide whether their child uses it.
+              </p>
+              <a
+                href={PLAYER_APP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-block font-semibold text-pitch-green underline hover:text-pitch-dark"
+              >
+                Open LuchoAI, the app for players <span aria-hidden="true">&rarr;</span>
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
         <section aria-labelledby="coach-points-heading" className="bg-pitch-dark text-white">
           <div className={`${SECTION} lg:grid lg:grid-cols-[2fr_3fr] lg:gap-12`}>
             <div>
@@ -350,7 +378,7 @@ export default function HomePage() {
                 Looking after your players
               </h2>
               <p className="mt-2 text-green-100">
-                You look after other people’s children, so LuchoAI keeps things simple and
+                You look after other people’s children, so LuchoAI4Coaches keeps things simple and
                 private.
               </p>
               <Link
@@ -428,7 +456,16 @@ export default function HomePage() {
       </main>
       <footer className="border-t border-gray-200 bg-white">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-6 text-sm text-gray-600">
-          <p>LuchoAI: help for volunteers who coach youth football.</p>
+          <p>LuchoAI4Coaches: help for volunteers who coach youth football.</p>
+          <a
+            href={PLAYER_APP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-pitch-green underline hover:text-pitch-dark"
+          >
+            LuchoAI for players
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
           <Link
             href={PRIVACY_LINK.href}
             className="font-semibold text-pitch-green underline hover:text-pitch-dark"

@@ -154,8 +154,9 @@ export default function TeamProfileForm({ initialProfile, onSave }: TeamProfileF
       <div className="space-y-2">
         <h1 className={TITLE}>{isNew ? 'Tell us about your team' : 'Your team'}</h1>
         <p className="text-sm text-gray-600 sm:text-base">
-          LuchoAI plans every session around your squad, your time and the kit you have. Not sure
-          about an answer? Leave it, and we will plan for a beginner team and a first-time coach.
+          LuchoAI4Coaches plans every session around your squad, your time and the kit you have. Not
+          sure about an answer? Leave it, and we will plan for a beginner team and a first-time
+          coach.
         </p>
         <p className="text-sm text-gray-600">
           Only the team is saved here, never the names of any children. It stays in this browser.

@@ -22,7 +22,7 @@ function count(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-/** What LuchoAI has saved in this browser right now, one line per kind of data. */
+/** What LuchoAI4Coaches has saved in this browser right now, one line per kind of data. */
 function describeSavedData(): string[] {
   const lines: string[] = [];
   if (getTeamProfile()) lines.push('A team profile');
@@ -36,7 +36,7 @@ function describeSavedData(): string[] {
   const plans = getSavedPlans().length;
   if (plans > 0) lines.push(count(plans, 'saved training plan', 'saved training plans'));
   // Data the getters can't read, such as a damaged entry, is still there to delete.
-  if (lines.length === 0 && hasCoachData()) lines.push('Some LuchoAI settings');
+  if (lines.length === 0 && hasCoachData()) lines.push('Some LuchoAI4Coaches settings');
   return lines;
 }
 
@@ -62,7 +62,7 @@ export default function DeleteCoachData({ freeTrial }: DeleteCoachDataProps) {
       clearCoachData();
     } catch {
       setError(
-        'LuchoAI couldn’t delete everything. Clear this website’s data in your browser ' +
+        'LuchoAI4Coaches couldn’t delete everything. Clear this website’s data in your browser ' +
           'settings instead.',
       );
       setStage('idle');
@@ -115,7 +115,7 @@ export default function DeleteCoachData({ freeTrial }: DeleteCoachDataProps) {
           role="status"
           className="rounded-lg bg-green-50 p-3 text-sm font-semibold text-pitch-dark outline-none"
         >
-          Done. Everything LuchoAI saved on this device has been deleted.
+          Done. Everything LuchoAI4Coaches saved on this device has been deleted.
         </p>
       )}
 
@@ -154,7 +154,7 @@ export default function DeleteCoachData({ freeTrial }: DeleteCoachDataProps) {
           }}
           className="rounded-lg border-2 border-red-600 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
         >
-          Delete my LuchoAI data
+          Delete my LuchoAI4Coaches data
         </button>
       )}
     </section>

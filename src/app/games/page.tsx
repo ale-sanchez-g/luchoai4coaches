@@ -3,7 +3,7 @@ import Header from '@/components/Header';
 import WeeklyGames from '@/components/WeeklyGames';
 
 export const metadata: Metadata = {
-  title: 'Game ideas — LuchoAI',
+  title: 'Game ideas — LuchoAI4Coaches',
 };
 
 export default function GamesPage() {
