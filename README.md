@@ -38,8 +38,8 @@ own `luchoai4coaches_` keys and never reads or deletes what the single-player ap
 Coaches no longer bring their own AI key. Every question and plan goes to Google Gemini on the
 cheapest model (`gemini-3.5-flash-lite`), using a key baked into the build from the `GEMINI_KEY`
 secret, and each browser gets 5 questions and 2 plans. An AI key saved by an older version is
-deleted the next time the coach opens. The Anthropic, OpenAI and Hugging Face code in
-`src/lib/claude.ts` is kept for the coming subscription, but no screen reaches it.
+deleted the next time the coach opens. Gemini is the only AI SDK in the app: the
+unused Anthropic, OpenAI and Hugging Face code was removed to keep the pages light.
 
 ## Quick Start
 

@@ -1,6 +1,8 @@
 import type { DrillSetup } from '@/lib/drill-setups';
 
-export type AIProvider = 'anthropic' | 'openai' | 'gemini' | 'huggingface';
+// Only Gemini since coaches can no longer bring their own key; older saved setups naming another
+// company are deleted when read (see getProviderConfig).
+export type AIProvider = 'gemini';
 
 export interface AIProviderConfig {
   provider: AIProvider;

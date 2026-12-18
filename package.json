@@ -18,12 +18,9 @@
     "tour-video": "node scripts/how-it-works-video.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.36.0",
     "@google/generative-ai": "^0.24.1",
-    "@huggingface/inference": "^4.13.18",
     "jsonrepair": "^3.14.0",
     "next": "16.4.5",
-    "openai": "^6.42.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-markdown": "^10.1.0"

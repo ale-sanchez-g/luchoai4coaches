@@ -9,8 +9,8 @@ LuchoAI is a fully static site (Next.js static export for GitHub Pages). There a
 - All AI calls live in `src/lib/claude.ts`. Coaches can no longer bring their own key: every
   call is a free-trial call (`withFreeAllowance`), on Gemini with the baked-in key
 - Model: `FREE_MODEL` in `src/lib/providers.ts` — change it there only, not scattered across files
-- The Anthropic, OpenAI and Hugging Face paths in `claude.ts` stay for the coming subscription;
-  no screen reaches them (`dangerouslyAllowBrowser: true` still applies to the Anthropic client)
+- Gemini is the only provider and `@google/generative-ai` the only AI SDK. The Anthropic, OpenAI
+  and Hugging Face code was removed; add a provider back only with a screen that uses it
 - Always handle errors with user-friendly messages; never leak raw API errors to the UI
 - Max tokens: 1024 for chat, 2048 for training plan generation
 

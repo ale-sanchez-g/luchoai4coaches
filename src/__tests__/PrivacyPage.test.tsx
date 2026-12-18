@@ -2,7 +2,6 @@ import '@testing-library/jest-dom';
 import { render, screen, within } from '@testing-library/react';
 import PrivacyPage from '@/app/privacy/page';
 import { encodeFreeKey } from '@/lib/free-key';
-import { PROVIDERS } from '@/lib/providers';
 import { AI_COMPANY_POLICIES, PRIVACY_UPDATED } from '@/lib/privacy';
 
 jest.mock('next/navigation', () => ({
@@ -65,8 +64,8 @@ describe('PrivacyPage', () => {
     const link = within(sent).getByRole('link', { name: `${linkText} (opens in a new tab)` });
     expect(link).toHaveAttribute('href', href);
     // Coaches can no longer bring their own key, so no other company is named.
-    for (const provider of PROVIDERS.filter((p) => p.id !== 'gemini')) {
-      expect(within(sent).queryByText(provider.name)).not.toBeInTheDocument();
+    for (const name of [/anthropic/i, /openai/i, /hugging face/i]) {
+      expect(within(sent).queryByText(name)).not.toBeInTheDocument();
     }
   });
 

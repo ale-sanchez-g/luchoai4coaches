@@ -7,7 +7,7 @@ LuchoAI helps parents and other volunteers who coach a youth football (soccer) t
 - **Language**: TypeScript
 - **Framework**: Next.js 16 (App Router, static export, Turbopack build)
 - **Styling**: Tailwind CSS v3
-- **AI**: Google Gemini (`@google/generative-ai`, client-side, free trial on a key baked in at build time). The other provider SDKs stay in `src/lib/claude.ts` but no screen reaches them
+- **AI**: Google Gemini (`@google/generative-ai`, client-side, free trial on a key baked in at build time). It is the only AI SDK in the app
 - **Infrastructure**: GitHub Pages (static hosting via GitHub Actions)
 
 ## Architecture
@@ -130,7 +130,7 @@ NEXT_PUBLIC_BASE_PATH=                      # leave empty for local dev
 ## AI Integration
 
 - The free trial is the only way to use the AI: coaches can no longer bring their own key. `FreeTrialStart.tsx` saves `{ provider: 'gemini', free: true }` with no key, and `getProviderConfig` ignores and deletes any own-key setup an older version saved (`luchoai4coaches_api_key` included)
-- `src/lib/claude.ts` — one entry point for every AI call; `withFreeAllowance` counts the trial and swaps in the baked-in key. The Anthropic, OpenAI and Hugging Face code paths are still there, unreached, for the coming subscription
+- `src/lib/claude.ts` — one entry point for every AI call; `withFreeAllowance` counts the trial and swaps in the baked-in key. Gemini is the only provider: the Anthropic, OpenAI and Hugging Face code and SDKs were removed (they added about 140 KB gzipped to the Ask and Plans pages, and `providers.test.ts` keeps them out); a paid subscription will likely need a server anyway, since a paid key cannot sit in the browser
 - `src/lib/prompts.ts` — defines the LuchoAI coaching persona and injects the team profile into the system prompt
 - Free questions: the deploy workflow passes the `GEMINI_KEY` repo secret (older name `GEMINI_FREE_API_KEY` still read as a fallback) to the build; `next.config.ts` bakes it in lightly obfuscated (`src/lib/free-key.ts`). A build without it has no AI coach: the start screen says so and points to the game ideas. This is NOT secure storage: anyone can read the key in their browser, and the 5-question count lives in `localStorage`. Restrict the key to the site's HTTP referrer and set a low quota in Google AI Studio
 - Free training plans: 2 per browser, counted apart from the 5 questions (`FREE_PLAN_LIMIT`). Free questions and plans both use the baked-in Gemini key and always run on the cheapest model, `FREE_MODEL` in `providers.ts` (`gemini-3.5-flash-lite`)

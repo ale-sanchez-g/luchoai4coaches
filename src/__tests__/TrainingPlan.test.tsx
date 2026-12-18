@@ -8,7 +8,7 @@ import type { AIProviderConfig, TrainingPlan } from '@/types';
 jest.mock('@/lib/claude', () => ({ generateTrainingPlan: jest.fn() }));
 jest.mock('@/lib/context', () => ({ loadContextBatches: jest.fn(() => Promise.resolve([])) }));
 
-const CONFIG: AIProviderConfig = { provider: 'anthropic', model: 'm', apiKey: 'sk-ant-test' };
+const CONFIG: AIProviderConfig = { provider: 'gemini', model: 'm', apiKey: '' };
 
 const PLAN: TrainingPlan = {
   weeklyGoal: 'Pass and move as a team',

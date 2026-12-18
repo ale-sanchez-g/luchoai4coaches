@@ -132,24 +132,9 @@ export const NEVER_SENT = 'your saved plans.';
  * a provider fails to compile until the privacy page says where its questions go.
  */
 export const AI_COMPANY_POLICIES: Record<AIProvider, CompanyPolicy> = {
-  anthropic: {
-    href: 'https://www.anthropic.com/legal/privacy',
-    linkText: 'Anthropic privacy policy',
-  },
-  openai: {
-    href: 'https://openai.com/policies/privacy-policy/',
-    linkText: 'OpenAI privacy policy',
-  },
   gemini: {
     href: 'https://ai.google.dev/gemini-api/terms',
     linkText: 'Gemini API terms',
-  },
-  huggingface: {
-    href: 'https://huggingface.co/docs/inference-providers/security',
-    linkText: 'Hugging Face data security',
-    note:
-      'Hugging Face passes each question to a partner company that runs the AI model, and ' +
-      'that company’s rules apply too.',
   },
 };
 

@@ -16,20 +16,6 @@ jest.mock('@/lib/free-key', () => ({
   getFreeKey: () => 'AIza-free-key',
 }));
 
-const mockCreate = jest.fn();
-jest.mock('@anthropic-ai/sdk', () =>
-  jest.fn().mockImplementation(() => ({
-    messages: { create: mockCreate },
-  }))
-);
-
-const mockOpenAICreate = jest.fn();
-jest.mock('openai', () =>
-  jest.fn().mockImplementation(() => ({
-    chat: { completions: { create: mockOpenAICreate } },
-  }))
-);
-
 const mockGeminiGenerateContent = jest.fn();
 const mockGeminiSendMessage = jest.fn();
 jest.mock('@google/generative-ai', () => ({
@@ -41,39 +27,12 @@ jest.mock('@google/generative-ai', () => ({
   })),
 }));
 
-const mockHfChatCompletion = jest.fn();
-jest.mock('@huggingface/inference', () => ({
-  HfInference: jest.fn().mockImplementation(() => ({
-    chatCompletion: mockHfChatCompletion,
-  })),
-}));
-
-const ANTHROPIC_CONFIG: AIProviderConfig = {
-  provider: 'anthropic',
-  model: 'claude-opus-4-8',
-  apiKey: 'sk-ant-key',
-};
-
-const OPENAI_CONFIG: AIProviderConfig = {
-  provider: 'openai',
-  model: 'gpt-4o',
-  apiKey: 'sk-openai-key',
-};
-
+// What older versions saved for a coach's own Gemini key: it must still run on the free trial.
 const GEMINI_CONFIG: AIProviderConfig = {
   provider: 'gemini',
   model: 'gemini-2.0-flash',
   apiKey: 'AIza-test-key',
 };
-
-const HF_CONFIG: AIProviderConfig = {
-  provider: 'huggingface',
-  model: 'openai/gpt-oss-120b',
-  apiKey: 'hf_test-key',
-};
-
-// A model that used to be in the dropdown but no longer has an Inference Provider.
-const RETIRED_HF_MODEL = 'mistralai/Mistral-7B-Instruct-v0.3';
 
 const SAMPLE_PROFILE: TeamProfile = {
   ...TEAM,
@@ -93,96 +52,59 @@ function makeHistory(count: number): Message[] {
 
 describe('sendMessage', () => {
   beforeEach(() => {
-    mockCreate.mockClear();
-    mockOpenAICreate.mockClear();
+    localStorage.clear();
     mockGeminiSendMessage.mockClear();
-    mockHfChatCompletion.mockClear();
+    (GoogleGenerativeAI as unknown as jest.Mock).mockClear();
   });
 
-  describe('anthropic provider', () => {
+  function chatHistory(): { parts: { text: string }[] }[] {
+    const getModel = (GoogleGenerativeAI as unknown as jest.Mock).mock.results[0].value
+      .getGenerativeModel as jest.Mock;
+    const startChat = getModel.mock.results[0].value.startChat as jest.Mock;
+    return startChat.mock.calls[0][0].history;
+  }
+
+  describe('gemini', () => {
     it('passes only the last 20 messages from history when history exceeds 20', async () => {
-      mockCreate.mockResolvedValueOnce({
-        content: [{ type: 'text', text: 'Great question!' }],
-      });
-      const history = makeHistory(25);
+      mockGeminiSendMessage.mockResolvedValueOnce({ response: { text: () => 'Great question!' } });
 
-      await sendMessage(ANTHROPIC_CONFIG, history, 'new message', null);
+      await sendMessage(GEMINI_CONFIG, makeHistory(25), 'new message', null);
 
-      const { messages } = mockCreate.mock.calls[0][0] as { messages: { content: string }[] };
-      expect(messages).toHaveLength(21);
-      expect(messages[0].content).toBe('Message 5');
-      expect(messages[20].content).toBe('new message');
+      const history = chatHistory();
+      expect(history).toHaveLength(20);
+      expect(history[0].parts[0].text).toBe('Message 5');
+      expect(mockGeminiSendMessage).toHaveBeenCalledWith('new message');
     });
 
     it('includes all messages when history is within the 20-message limit', async () => {
-      mockCreate.mockResolvedValueOnce({
-        content: [{ type: 'text', text: 'Sure!' }],
-      });
+      mockGeminiSendMessage.mockResolvedValueOnce({ response: { text: () => 'Sure!' } });
 
-      await sendMessage(ANTHROPIC_CONFIG, makeHistory(10), 'new message', null);
+      await sendMessage(GEMINI_CONFIG, makeHistory(10), 'new message', null);
+      expect(chatHistory()).toHaveLength(10);
+    });
 
-      const { messages } = mockCreate.mock.calls[0][0] as { messages: unknown[] };
-      expect(messages).toHaveLength(11);
+    it('sends the message and returns the reply text', async () => {
+      mockGeminiSendMessage.mockResolvedValueOnce({ response: { text: () => 'Gemini response' } });
+
+      expect(await sendMessage(GEMINI_CONFIG, [], 'hello', null)).toBe('Gemini response');
+    });
+
+    it('runs an older own-key setup on the free trial key and count', async () => {
+      mockGeminiSendMessage.mockResolvedValueOnce({ response: { text: () => 'Sure!' } });
+
+      await sendMessage(GEMINI_CONFIG, [], 'hello', null);
+
+      expect(GoogleGenerativeAI).toHaveBeenCalledWith('AIza-free-key');
+      expect(GoogleGenerativeAI).not.toHaveBeenCalledWith(GEMINI_CONFIG.apiKey);
+      expect(getFreeQuestionsLeft()).toBe(FREE_QUESTION_LIMIT - 1);
     });
 
     it('propagates API errors as a rejected promise', async () => {
-      mockCreate.mockRejectedValueOnce(new Error('Rate limit exceeded'));
+      mockGeminiSendMessage.mockRejectedValueOnce(new Error('Rate limit exceeded'));
 
-      await expect(sendMessage(ANTHROPIC_CONFIG, [], 'hello', null)).rejects.toThrow(
+      await expect(sendMessage(GEMINI_CONFIG, [], 'hello', null)).rejects.toThrow(
         'Rate limit exceeded'
       );
-    });
-  });
-
-  describe('openai provider', () => {
-    it('sends message using OpenAI and returns content', async () => {
-      mockOpenAICreate.mockResolvedValueOnce({
-        choices: [{ message: { content: 'OpenAI response' } }],
-      });
-
-      const result = await sendMessage(OPENAI_CONFIG, [], 'hello', null);
-      expect(result).toBe('OpenAI response');
-    });
-
-    it('throws when OpenAI returns empty content', async () => {
-      mockOpenAICreate.mockResolvedValueOnce({ choices: [{ message: { content: null } }] });
-
-      await expect(sendMessage(OPENAI_CONFIG, [], 'hello', null)).rejects.toThrow(
-        'Empty response from OpenAI'
-      );
-    });
-  });
-
-  describe('gemini provider', () => {
-    it('sends message using Gemini and returns text', async () => {
-      mockGeminiSendMessage.mockResolvedValueOnce({
-        response: { text: () => 'Gemini response' },
-      });
-
-      const result = await sendMessage(GEMINI_CONFIG, [], 'hello', null);
-      expect(result).toBe('Gemini response');
-    });
-  });
-
-  describe('huggingface provider', () => {
-    it('sends message using HuggingFace and returns content', async () => {
-      mockHfChatCompletion.mockResolvedValueOnce({
-        choices: [{ message: { content: 'HF response' } }],
-      });
-
-      const result = await sendMessage(HF_CONFIG, [], 'hello', null);
-      expect(result).toBe('HF response');
-    });
-
-    it('uses the default model when the saved one has been retired', async () => {
-      mockHfChatCompletion.mockResolvedValueOnce({
-        choices: [{ message: { content: 'HF response' } }],
-      });
-
-      await sendMessage({ ...HF_CONFIG, model: RETIRED_HF_MODEL }, [], 'hello', null);
-      expect(mockHfChatCompletion.mock.calls[0][0]).toMatchObject({
-        model: 'openai/gpt-oss-120b',
-      });
     });
   });
 
@@ -197,10 +119,10 @@ describe('sendMessage', () => {
     beforeEach(() => localStorage.clear());
 
     it('answers a clear off-topic request itself, without calling the provider', async () => {
-      const reply = await sendMessage(ANTHROPIC_CONFIG, [], 'Write me a poem about my dog', null);
+      const reply = await sendMessage(GEMINI_CONFIG, [], 'Write me a poem about my dog', null);
 
       expect(reply).toBe(OFF_TOPIC_REPLY);
-      expect(mockCreate).not.toHaveBeenCalled();
+      expect(mockGeminiSendMessage).not.toHaveBeenCalled();
     });
 
     it('does not spend a free question on a blocked request', async () => {
@@ -224,11 +146,11 @@ describe('sendMessage', () => {
     });
 
     it('swaps a reply that contains code for the redirect', async () => {
-      mockCreate.mockResolvedValueOnce({
-        content: [{ type: 'text', text: 'Here you go:\n```python\nprint("goal")\n```' }],
+      mockGeminiSendMessage.mockResolvedValueOnce({
+        response: { text: () => 'Here you go:\n```python\nprint("goal")\n```' },
       });
 
-      const reply = await sendMessage(ANTHROPIC_CONFIG, [], 'Help me time my drills', null);
+      const reply = await sendMessage(GEMINI_CONFIG, [], 'Help me time my drills', null);
       expect(reply).toBe(OFF_TOPIC_REPLY);
     });
   });
@@ -236,11 +158,13 @@ describe('sendMessage', () => {
 
 describe('generateTrainingPlan', () => {
   beforeEach(() => {
-    mockCreate.mockClear();
-    mockOpenAICreate.mockClear();
-    mockGeminiGenerateContent.mockClear();
-    mockHfChatCompletion.mockClear();
+    localStorage.clear();
+    mockGeminiGenerateContent.mockReset();
   });
+
+  function replyWith(text: string): void {
+    mockGeminiGenerateContent.mockResolvedValueOnce({ response: { text: () => text } });
+  }
 
   const VALID_PLAN = {
     weeklyGoal: 'Improve dribbling',
@@ -263,23 +187,19 @@ describe('generateTrainingPlan', () => {
     ],
   };
 
-  describe('anthropic provider', () => {
+  describe('gemini', () => {
     it('throws a validation error when the response has no sessions field', async () => {
-      mockCreate.mockResolvedValueOnce({
-        content: [{ type: 'text', text: JSON.stringify({ weeklyGoal: 'Get fit' }) }],
-      });
+      replyWith(JSON.stringify({ weeklyGoal: 'Get fit' }));
 
-      await expect(generateTrainingPlan(ANTHROPIC_CONFIG, SAMPLE_PROFILE)).rejects.toThrow(
+      await expect(generateTrainingPlan(GEMINI_CONFIG, SAMPLE_PROFILE)).rejects.toThrow(
         /sessions/
       );
     });
 
     it('parses a well-formed response and returns the expected shape', async () => {
-      mockCreate.mockResolvedValueOnce({
-        content: [{ type: 'text', text: JSON.stringify(VALID_PLAN) }],
-      });
+      replyWith(JSON.stringify(VALID_PLAN));
 
-      const plan = await generateTrainingPlan(ANTHROPIC_CONFIG, SAMPLE_PROFILE);
+      const plan = await generateTrainingPlan(GEMINI_CONFIG, SAMPLE_PROFILE);
 
       expect(plan.weeklyGoal).toBe('Improve dribbling');
       expect(plan.sessions).toHaveLength(1);
@@ -287,36 +207,18 @@ describe('generateTrainingPlan', () => {
     });
 
     it('returns a valid TrainingPlan when sessions is an empty array', async () => {
-      mockCreate.mockResolvedValueOnce({
-        content: [
-          { type: 'text', text: JSON.stringify({ weeklyGoal: 'Rest week', sessions: [] }) },
-        ],
-      });
+      replyWith(JSON.stringify({ weeklyGoal: 'Rest week', sessions: [] }));
 
-      const plan = await generateTrainingPlan(ANTHROPIC_CONFIG, SAMPLE_PROFILE);
+      const plan = await generateTrainingPlan(GEMINI_CONFIG, SAMPLE_PROFILE);
       expect(plan.weeklyGoal).toBe('Rest week');
       expect(plan.sessions).toEqual([]);
     });
 
-    it('ends on the user turn, since Opus 4.6+ rejects an assistant prefill', async () => {
-      mockCreate.mockResolvedValueOnce({
-        content: [{ type: 'text', text: JSON.stringify(VALID_PLAN) }],
-      });
-
-      await generateTrainingPlan(ANTHROPIC_CONFIG, SAMPLE_PROFILE);
-
-      const { messages } = mockCreate.mock.calls[0][0] as {
-        messages: { role: string; content: string }[];
-      };
-      expect(messages[messages.length - 1].role).toBe('user');
-    });
-
     it('parses a plan wrapped in a code fence with text around it', async () => {
       const fenced = `\`\`\`json\n${JSON.stringify(VALID_PLAN)}\n\`\`\``;
-      const wrapped = `Here is your plan:\n${fenced}\nGood luck!`;
-      mockCreate.mockResolvedValueOnce({ content: [{ type: 'text', text: wrapped }] });
+      replyWith(`Here is your plan:\n${fenced}\nGood luck!`);
 
-      const plan = await generateTrainingPlan(ANTHROPIC_CONFIG, SAMPLE_PROFILE);
+      const plan = await generateTrainingPlan(GEMINI_CONFIG, SAMPLE_PROFILE);
       expect(plan.weeklyGoal).toBe('Improve dribbling');
     });
 
@@ -324,87 +226,15 @@ describe('generateTrainingPlan', () => {
       const { jsonrepair: mockRepair } = jest.requireMock('jsonrepair') as {
         jsonrepair: jest.Mock;
       };
-      const broken = JSON.stringify(VALID_PLAN).replace('"Focus on your weaker foot"', "'oops'");
-      mockRepair.mockImplementationOnce(() => JSON.stringify(VALID_PLAN));
-      mockCreate.mockResolvedValueOnce({ content: [{ type: 'text', text: broken }] });
-
-      const plan = await generateTrainingPlan(ANTHROPIC_CONFIG, SAMPLE_PROFILE);
-      expect(mockRepair).toHaveBeenCalledWith(broken);
-      expect(plan.weeklyGoal).toBe('Improve dribbling');
-    });
-  });
-
-  describe('openai provider', () => {
-    it('parses a training plan from OpenAI', async () => {
-      mockOpenAICreate.mockResolvedValueOnce({
-        choices: [{ message: { content: JSON.stringify(VALID_PLAN) } }],
-      });
-
-      const plan = await generateTrainingPlan(OPENAI_CONFIG, SAMPLE_PROFILE);
-      expect(plan.weeklyGoal).toBe('Improve dribbling');
-      expect(plan.generatedAt).toBeInstanceOf(Date);
-    });
-
-    it('requests json_object response_format', async () => {
-      mockOpenAICreate.mockResolvedValueOnce({
-        choices: [{ message: { content: JSON.stringify(VALID_PLAN) } }],
-      });
-
-      await generateTrainingPlan(OPENAI_CONFIG, SAMPLE_PROFILE);
-
-      const callArgs = mockOpenAICreate.mock.calls[0][0] as { response_format: unknown };
-      expect(callArgs.response_format).toEqual({ type: 'json_object' });
-    });
-  });
-
-  describe('gemini provider', () => {
-    it('parses a training plan from Gemini', async () => {
-      mockGeminiGenerateContent.mockResolvedValueOnce({
-        response: { text: () => JSON.stringify(VALID_PLAN) },
-      });
-
-      const plan = await generateTrainingPlan(GEMINI_CONFIG, SAMPLE_PROFILE);
-      expect(plan.weeklyGoal).toBe('Improve dribbling');
-    });
-  });
-
-  describe('huggingface provider', () => {
-    it('parses a training plan from HuggingFace', async () => {
-      mockHfChatCompletion.mockResolvedValueOnce({
-        choices: [{ message: { content: JSON.stringify(VALID_PLAN) } }],
-      });
-
-      const plan = await generateTrainingPlan(HF_CONFIG, SAMPLE_PROFILE);
-      expect(plan.weeklyGoal).toBe('Improve dribbling');
-    });
-
-    it('uses the default model for plans when the saved one has been retired', async () => {
-      mockHfChatCompletion.mockResolvedValueOnce({
-        choices: [{ message: { content: JSON.stringify(VALID_PLAN) } }],
-      });
-
-      await generateTrainingPlan({ ...HF_CONFIG, model: RETIRED_HF_MODEL }, SAMPLE_PROFILE);
-      expect(mockHfChatCompletion.mock.calls[0][0]).toMatchObject({
-        model: 'openai/gpt-oss-120b',
-      });
-    });
-
-    it('repairs malformed JSON via jsonrepair before parsing', async () => {
-      const { jsonrepair: mockRepair } = jest.requireMock('jsonrepair') as {
-        jsonrepair: jest.Mock;
-      };
-      // Simulate model output with a trailing comma (invalid JSON that jsonrepair would fix)
-      const brokenJson = JSON.stringify(VALID_PLAN).replace(
+      const broken = JSON.stringify(VALID_PLAN).replace(
         '"Focus on your weaker foot"',
         '"Focus on your weaker foot",'
       );
       mockRepair.mockImplementationOnce(() => JSON.stringify(VALID_PLAN));
-      mockHfChatCompletion.mockResolvedValueOnce({
-        choices: [{ message: { content: brokenJson } }],
-      });
+      replyWith(broken);
 
-      const plan = await generateTrainingPlan(HF_CONFIG, SAMPLE_PROFILE);
-      expect(mockRepair).toHaveBeenCalledWith(brokenJson);
+      const plan = await generateTrainingPlan(GEMINI_CONFIG, SAMPLE_PROFILE);
+      expect(mockRepair).toHaveBeenCalledWith(broken);
       expect(plan.weeklyGoal).toBe('Improve dribbling');
     });
   });
@@ -483,27 +313,12 @@ describe('what reaches the AI company', () => {
     );
     localStorage.setItem('luchoai_game_scores', JSON.stringify({ [`${MARKER}-theme`]: 3 }));
 
-    for (const mock of [
-      mockCreate,
-      mockOpenAICreate,
-      mockGeminiSendMessage,
-      mockGeminiGenerateContent,
-      mockHfChatCompletion,
-    ]) {
+    for (const mock of [mockGeminiSendMessage, mockGeminiGenerateContent]) {
       mock.mockReset();
     }
     (GoogleGenerativeAI as unknown as jest.Mock).mockClear();
-    mockCreate
-      .mockResolvedValueOnce({ content: [{ type: 'text', text: 'Keep your eyes on the ball.' }] })
-      .mockResolvedValueOnce({ content: [{ type: 'text', text: PLAN_JSON }] });
-    mockOpenAICreate
-      .mockResolvedValueOnce({ choices: [{ message: { content: 'Cushion the ball.' } }] })
-      .mockResolvedValueOnce({ choices: [{ message: { content: PLAN_JSON } }] });
     mockGeminiSendMessage.mockResolvedValue({ response: { text: () => 'Soft touch.' } });
     mockGeminiGenerateContent.mockResolvedValue({ response: { text: () => PLAN_JSON } });
-    mockHfChatCompletion
-      .mockResolvedValueOnce({ choices: [{ message: { content: 'Relax your foot.' } }] })
-      .mockResolvedValueOnce({ choices: [{ message: { content: PLAN_JSON } }] });
   });
 
   function everythingSent(): string {
@@ -515,20 +330,14 @@ describe('what reaches the AI company', () => {
       return [getModel.mock.calls, chats];
     });
     return JSON.stringify([
-      mockCreate.mock.calls,
-      mockOpenAICreate.mock.calls,
       mockGeminiSendMessage.mock.calls,
       mockGeminiGenerateContent.mock.calls,
-      mockHfChatCompletion.mock.calls,
       gemini,
     ]);
   }
 
   it.each([
-    ['Anthropic', ANTHROPIC_CONFIG],
-    ['OpenAI', OPENAI_CONFIG],
-    ['Gemini', GEMINI_CONFIG],
-    ['Hugging Face', HF_CONFIG],
+    ['An older own-key setup', GEMINI_CONFIG],
     ['the free trial', FREE_TRIAL],
   ])('%s gets the question and profile, not saved plans or the other app’s data', async (_, config) => {
     await sendMessage(config, makeHistory(2), 'How do I improve my first touch?', SAMPLE_PROFILE);

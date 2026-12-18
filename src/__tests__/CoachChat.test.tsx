@@ -16,9 +16,10 @@ jest.mock('@/lib/context', () => ({
 }));
 
 const CONFIG: AIProviderConfig = {
-  provider: 'anthropic',
-  model: 'claude-opus-4-8',
-  apiKey: 'sk-ant-test',
+  provider: 'gemini',
+  model: 'gemini-3.5-flash-lite',
+  apiKey: '',
+  free: true,
 };
 
 const PLACEHOLDER = 'Ask your coach about football...';
