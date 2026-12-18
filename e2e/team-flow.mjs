@@ -1,13 +1,16 @@
 // Walks the first-run flow of a volunteer coach in a real browser, with the AI mocked:
-// home page, AI key, team form, a 4-week plan for the squad, a coach question, game ideas,
+// home page, the free-trial start, team form, a 4-week plan for the squad, a coach question, game ideas,
 // reload persistence and "delete everything". Takes screenshots into e2e/screenshots/.
-// Needs a build with an empty base path: NODE_ENV=production NEXT_PUBLIC_BASE_PATH= npm run build
+// Needs a build with an empty base path and a stand-in free key:
+// NODE_ENV=production NEXT_PUBLIC_BASE_PATH= GEMINI_KEY=AIza-e2e npm run build
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { geminiReply, isGeminiRequest, requireFreeTrialBuild } from './mock-ai.mjs';
 
 const OUT = path.resolve('out');
+requireFreeTrialBuild(OUT);
 const SHOTS = path.resolve('e2e/screenshots');
 fs.mkdirSync(SHOTS, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
@@ -53,35 +56,23 @@ const PLAN = {
   })),
 };
 
-function anthropicReply(text) {
-  return {
-    status: 200,
-    headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' },
-    body: JSON.stringify({
-      id: 'msg_e2e', type: 'message', role: 'assistant', model: 'claude-opus-4-8',
-      content: [{ type: 'text', text }], stop_reason: 'end_turn', stop_sequence: null,
-      usage: { input_tokens: 1, output_tokens: 1 },
-    }),
-  };
-}
-
 for (const [width, height] of VIEWPORTS) {
   const tag = `${width}x${height}`;
   const context = await browser.newContext({ viewport: { width, height } });
   const outside = [];
   await context.route(/^https:\/\/(?!localhost)/, (route) => {
     const url = route.request().url();
-    if (url.startsWith('https://api.anthropic.com/')) return route.fallback();
+    if (isGeminiRequest(url)) return route.fallback();
     outside.push(url);
     return route.abort();
   });
   const page = await context.newPage();
   const sent = [];
-  await page.route('https://api.anthropic.com/**', (route) => {
+  await page.route('https://generativelanguage.googleapis.com/**', (route) => {
     const body = route.request().postData() ?? '';
     sent.push(body);
     const wantsPlan = body.includes('4-session training block');
-    return route.fulfill(anthropicReply(wantsPlan ? JSON.stringify(PLAN) : 'Start with pairs: everyone has a ball.'));
+    return route.fulfill(geminiReply(wantsPlan ? JSON.stringify(PLAN) : 'Start with pairs: everyone has a ball.'));
   });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -100,10 +91,13 @@ for (const [width, height] of VIEWPORTS) {
   const gone = await fetch(`${base}/wellbeing/`);
   check(gone.status === 404, `${tag} /wellbeing/ no longer exists`);
 
-  // AI key.
+  // The free trial is the only way in: no field for an AI key.
   await page.goto(`${base}/profile/`, { waitUntil: 'networkidle' });
-  await page.getByLabel('AI key').fill('sk-ant-e2e-key');
-  await page.getByRole('button', { name: /Start training/ }).click();
+  await page.getByRole('heading', { level: 1, name: 'Welcome to LuchoAI4Coaches' }).waitFor();
+  check((await page.locator('input').count()) === 0, `${tag} the start screen asks for no AI key`);
+  check(await noHScroll(), `${tag} the start screen has no horizontal scroll`);
+  await page.screenshot({ path: `${SHOTS}/team-start-${tag}.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Start free' }).click();
 
   // Team form: empty, error, then saved.
   await page.getByRole('heading', { level: 1, name: 'Tell us about your team' }).waitFor();
@@ -138,6 +132,11 @@ for (const [width, height] of VIEWPORTS) {
     .fill('What should I run for ten seven-year-olds?');
   await page.getByRole('button', { name: 'Send message' }).click();
   await page.getByText('Start with pairs').waitFor();
+  const used = await page.evaluate(() => [
+    localStorage.getItem('luchoai4coaches_free_questions_used'),
+    localStorage.getItem('luchoai4coaches_free_plans_used'),
+  ]);
+  check(used[0] === '1' && used[1] === '1', `${tag} one free question and one free plan spent (${used})`);
   await page.screenshot({ path: `${SHOTS}/team-coach-${tag}.png` });
 
   // Game ideas follow the team's goals, and there is no Game IQ tab.

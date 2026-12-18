@@ -1,5 +1,5 @@
 // Smoke test of every route in the built static site, for framework upgrades (e.g. Next.js majors).
-// Usage: NODE_ENV=production NEXT_PUBLIC_BASE_PATH= npm run build && node e2e/routes-smoke.mjs
+// Usage: NODE_ENV=production NEXT_PUBLIC_BASE_PATH= GEMINI_KEY=AIza-e2e npm run build && node e2e/routes-smoke.mjs
 // Visits each page as a first-time visitor and as a returning player at three screen sizes and
 // fails on page errors, console errors, missing local assets, horizontal scroll or a blank page.
 // Screenshots land in e2e/screenshots (gitignored). Exits non-zero on any failed step.
@@ -7,8 +7,10 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { FREE_TRIAL, requireFreeTrialBuild } from './mock-ai.mjs';
 
 const OUT = path.resolve('out');
+requireFreeTrialBuild(OUT);
 const SHOTS = path.resolve('e2e/screenshots');
 fs.mkdirSync(SHOTS, { recursive: true });
 
@@ -49,6 +51,7 @@ const ROUTES = [
   { path: '/games/', name: 'games' },
   { path: '/profile/', name: 'profile' },
   { path: '/privacy/', name: 'privacy' },
+  { path: '/subscribe/', name: 'subscribe' },
   { path: '/no-such-page/', name: 'not-found', expectStatus: 404 },
 ];
 
@@ -59,11 +62,7 @@ const VIEWPORTS = [
 ];
 
 const RETURNING_COACH = {
-  luchoai4coaches_provider_config: JSON.stringify({
-    provider: 'anthropic',
-    model: 'claude-opus-4-8',
-    apiKey: 'sk-ant-e2e',
-  }),
+  luchoai4coaches_provider_config: JSON.stringify(FREE_TRIAL),
   luchoai4coaches_team_profile: JSON.stringify({
     teamName: 'Tigers',
     age: 9,

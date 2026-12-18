@@ -1,35 +1,37 @@
 # LuchoAI — AI Assistant for Volunteer Football Coaches
 
-LuchoAI helps parents and other volunteers who coach a youth football (soccer) team, often with no football background. It makes 4-session plans that fit the squad size, session length and kit, answers coaching questions, and suggests game ideas. Powered by Claude AI (and other providers). The audience is the adult coach, not the children: nothing about an individual child is ever stored.
+LuchoAI helps parents and other volunteers who coach a youth football (soccer) team, often with no football background. It makes 4-session plans that fit the squad size, session length and kit, answers coaching questions, and suggests game ideas. The AI runs on Google Gemini as a free trial (5 questions, 2 plans per browser); coaches can no longer bring their own AI key, and a paid coach subscription is coming soon. The audience is the adult coach, not the children: nothing about an individual child is ever stored.
 
 ## Tech Stack
 
 - **Language**: TypeScript
 - **Framework**: Next.js 16 (App Router, static export, Turbopack build)
 - **Styling**: Tailwind CSS v3
-- **AI**: Anthropic Claude API (`@anthropic-ai/sdk`, client-side via user-supplied key)
+- **AI**: Google Gemini (`@google/generative-ai`, client-side, free trial on a key baked in at build time). It is the only AI SDK in the app
 - **Infrastructure**: GitHub Pages (static hosting via GitHub Actions)
 
 ## Architecture
 
-Fully static Next.js site. No server — all AI calls happen from the browser using the player's Anthropic API key stored in `localStorage`. The static export (`out/`) is deployed to GitHub Pages on every push to `main`.
+Fully static Next.js site. No server — all AI calls go from the browser to Google Gemini with the free-trial key baked into the build (no key is ever stored in `localStorage`). The static export (`out/`) is deployed to GitHub Pages on every push to `main`.
 
 ```
 src/
   app/                  # Next.js App Router
-    page.tsx            # Home: for volunteer coaches, 4 steps, what needs a key, FAQ, link to the players' app
+    page.tsx            # Home: for volunteer coaches, 4 steps, what is free, FAQ, link to the players' app
     layout.tsx          # Root layout + metadata
     coach/page.tsx      # AI coaching chat
     training/page.tsx   # 4-week session plan generator
-    games/page.tsx      # Weekly game ideas (no AI, no API key needed)
+    games/page.tsx      # Weekly game ideas (no AI, always free)
     profile/page.tsx    # The team form (route kept as /profile, labelled "Team")
     privacy/page.tsx    # Privacy: what is saved, what leaves the device, delete it all
+    subscribe/page.tsx  # The free trial and the coach subscription (coming soon, no price)
   components/
     Header.tsx          # Header: Home, Plans, Ask, Games, Team; full-screen menu on phones
     TeamProfile.tsx     # One-page team form: age, squad size, level, coach experience, time, kit, goals
     TrainingPlan.tsx    # Plan display + generator, saved plans
     DrillDiagram.tsx    # Top-down drill picture (YOU = one player, HELPER = a partner) + key
-    CoachChat.tsx, MessageBubble.tsx, ApiKeySetup.tsx, Icon.tsx, ErrorMessage.tsx
+    FreeTrialStart.tsx  # First-run screen: "Start free", trial used up, or AI off on key-less builds
+    CoachChat.tsx, MessageBubble.tsx, Icon.tsx, ErrorMessage.tsx
     WeeklyGames.tsx     # This week's game ideas, focus, match-day mission
     DeleteCoachData.tsx # Privacy page: what is saved now, delete it all
   lib/
@@ -40,6 +42,7 @@ src/
     guardrails.ts       # Chat screens: off-topic/override requests in, code out
     storage.ts          # localStorage helpers (see api-conventions.md for keys)
     privacy.ts          # Privacy page wording
+    subscriptions.ts    # Subscriptions page options and SUBSCRIBE_LINK
     drill-setups.ts     # The drill pictures the AI can pick
     game-library/       # Weekly game library (see docs/game-library.md)
   types/index.ts        # TeamProfile, Message, TrainingPlan, Drill, library types
@@ -90,8 +93,8 @@ npm test
 # Lint (covers src/ and sentinel/; plain ESLint CLI, Next 16 removed `next lint`)
 npm run lint
 
-# End-to-end browser scripts (needs a build with an empty base path first)
-NODE_ENV=production NEXT_PUBLIC_BASE_PATH= npm run build && npm run test:e2e
+# End-to-end browser scripts (need a build with an empty base path and a stand-in free key)
+NODE_ENV=production NEXT_PUBLIC_BASE_PATH= GEMINI_KEY=AIza-e2e npm run build && npm run test:e2e
 
 # Project Sentinel
 npm run sentinel:build      # compile to sentinel/dist (git-ignored)
@@ -120,18 +123,18 @@ No server-side secrets. The app is fully client-side.
 For local development, create `.env.local` (gitignored):
 
 ```
-NEXT_PUBLIC_ANTHROPIC_API_KEY=sk-ant-...   # pre-fills the API key setup screen
+GEMINI_KEY=AIza...                          # the free-trial key; without it the AI coach is off
 NEXT_PUBLIC_BASE_PATH=                      # leave empty for local dev
 ```
 
 ## AI Integration
 
-- `src/lib/claude.ts` — wraps `@anthropic-ai/sdk` for browser use (`dangerouslyAllowBrowser: true`)
+- The free trial is the only way to use the AI: coaches can no longer bring their own key. `FreeTrialStart.tsx` saves `{ provider: 'gemini', free: true }` with no key, and `getProviderConfig` ignores and deletes any own-key setup an older version saved (`luchoai4coaches_api_key` included)
+- `src/lib/claude.ts` — one entry point for every AI call; `withFreeAllowance` counts the trial and swaps in the baked-in key. Gemini is the only provider: the Anthropic, OpenAI and Hugging Face code and SDKs were removed (they added about 140 KB gzipped to the Ask and Plans pages, and `providers.test.ts` keeps them out); a paid subscription will likely need a server anyway, since a paid key cannot sit in the browser
 - `src/lib/prompts.ts` — defines the LuchoAI coaching persona and injects the team profile into the system prompt
-- Model: `claude-opus-4-8` — edit in `claude.ts` to adjust cost vs quality
-- Free questions: the deploy workflow passes the `GEMINI_FREE_API_KEY` repo secret to the build; `next.config.ts` bakes it in lightly obfuscated (`src/lib/free-key.ts`), and `ApiKeySetup.tsx` shows a "Try 5 free questions" button only when a key was baked in. This is NOT secure storage: anyone can read the key in their browser, and the 5-question count lives in `localStorage`. Restrict the key to the site's HTTP referrer and set a low quota in Google AI Studio
-- Free training plans: 2 per browser, counted apart from the 5 questions (`FREE_PLAN_LIMIT`). They use the same baked-in Gemini key but always run on the cheapest model, `FREE_PLAN_MODEL` in `providers.ts` (`gemini-3.5-flash-lite`)
-- The API key is entered by the user via `ApiKeySetup.tsx` and stored in `localStorage` — it is only ever sent to Anthropic, never anywhere else
+- Free questions: the deploy workflow passes the `GEMINI_KEY` repo secret (older name `GEMINI_FREE_API_KEY` still read as a fallback) to the build; `next.config.ts` bakes it in lightly obfuscated (`src/lib/free-key.ts`). A build without it has no AI coach: the start screen says so and points to the game ideas. This is NOT secure storage: anyone can read the key in their browser, and the 5-question count lives in `localStorage`. Restrict the key to the site's HTTP referrer and set a low quota in Google AI Studio
+- Free training plans: 2 per browser, counted apart from the 5 questions (`FREE_PLAN_LIMIT`). Free questions and plans both use the baked-in Gemini key and always run on the cheapest model, `FREE_MODEL` in `providers.ts` (`gemini-3.5-flash-lite`)
+- Subscriptions (`/subscribe`, wording in `src/lib/subscriptions.ts`): the paid coach subscription is "coming soon" only. Nothing is for sale, so never show a price or launch date (`subscriptions.test.ts` checks), and collect no emails or sign-ups (there is no server and the privacy page promises none). The free-question limit, free-plan limit and saved-plans-full messages link to it via `SUBSCRIBE_LINK`. Run `e2e/subscriptions.mjs` after changing any of them
 - Chat guardrails: the coach only talks football. The main layer is the "Staying on topic" rules in `BASE_SYSTEM_PROMPT` (no code, creative writing, homework or other subjects; never reveal its instructions; child safety rules come first). `src/lib/guardrails.ts` adds checks inside `sendMessage`: clear-cut off-topic or "ignore your instructions" messages get a canned redirect without calling the provider (no free question spent), and a reply containing code is swapped for the redirect. Profile fields are flattened and length-capped before they enter the system prompt. Anyone can reword past a pattern, so keep patterns tight: a false positive tells a coach their football question is off-topic. `guardrails.test.ts` runs every pattern over the app's own football text
 
 ## Coding Conventions
@@ -152,7 +155,7 @@ NEXT_PUBLIC_BASE_PATH=                      # leave empty for local dev
   (sessions may have a GitHub token in the environment), and run `remediate` only on a scratch clone
 
 - **Mandatory for every change that touches the UI or user-visible behaviour: validate it visually, as a real user, in a real browser, before committing.** Lint, tests and build are not enough. Do this every session, for every such change, however small:
-  1. `NODE_ENV=production npm run build`, then drive the built `out/` site with Playwright (Chromium is pre-installed; if the Playwright version wants a different build, pass `CHROMIUM_PATH=/opt/pw-browsers/chromium-<n>/chrome-linux64/chrome`). Seed `localStorage` and mock the AI provider with `page.route`, never call a real API.
+  1. `NODE_ENV=production NEXT_PUBLIC_BASE_PATH= GEMINI_KEY=AIza-e2e npm run build` (a stand-in key: the free trial is the only way in, and every AI reply is mocked), then drive the built `out/` site with Playwright (Chromium is pre-installed; if the Playwright version wants a different build, pass `CHROMIUM_PATH=/opt/pw-browsers/chromium-<n>/chrome-linux64/chrome`). Seed `localStorage` with `FREE_TRIAL` and mock Gemini with `mockGemini` from `e2e/mock-ai.mjs` (`unlimited: true` for scripts that make more plans than the trial allows), never call a real API.
   2. Walk the whole user flow, including the empty, full, error and reload-persistence states, at 320×568, 375×667 and 1280×800. Check there is no horizontal scroll and no page errors.
   3. Take screenshots (`e2e/screenshots/`, gitignored) and actually look at them. Fix wording, layout or spacing problems you see, then re-run.
   4. Add or extend an end-to-end script in `e2e/` for the feature (see `e2e/saved-plans.mjs`) so the next session can re-run it, and re-run the existing `e2e/*.mjs` scripts to catch regressions.
@@ -219,5 +222,5 @@ NEXT_PUBLIC_BASE_PATH=                      # leave empty for local dev
 - Team profile (`TeamProfile`, `team-profile.ts`): one team, never named players. Every question may stay unanswered: the plan then assumes a beginner team and a first-time coach. Goal chips must use words `skills.ts` matches (`team-profile.test.ts` checks)
 - Child safety rules live in `BASE_SYSTEM_PROMPT` (point to the club welfare officer and safeguarding steps, never state legal rules as fact). Do not write country-specific safeguarding rules; link to official federation resources instead
 - Known limits: game library text is written to children aged 8+ and its set-ups are for pairs or small groups; drill pictures show one player and a partner
-- Home tour video: `npm run tour-video` (needs a build with an empty base path and no `GEMINI_FREE_API_KEY`) records the real app with the AI mocked, lays the Kokoro voice (`scripts/tour-voice/`, `lines.json` is the narration, `generate.py` makes the clips, `check_speech.py` checks them with Whisper) under the captions, and writes `public/video/*`. Set `TOUR_LENGTH` in `HowItWorksVideo.tsx` to the length it prints. After changing home copy or the flow, update `lines.json` (each step opens "Step n: <title>.", `HomePage.test.tsx` checks), re-record, and run `e2e/tour-video-sync.mjs` and `e2e/home-page.mjs`. The sync check can fail on a loaded machine: re-run before suspecting the script
+- Home tour video: `npm run tour-video` (needs a build with an empty base path and a stand-in `GEMINI_KEY`, such as `AIza-tour`) records the real app with the AI mocked, lays the Kokoro voice (`scripts/tour-voice/`, `lines.json` is the narration, `generate.py` makes the clips, `check_speech.py` checks them with Whisper) under the captions, and writes `public/video/*`. Set `TOUR_LENGTH` in `HowItWorksVideo.tsx` to the length it prints. After changing home copy or the flow, update `lines.json` (each step opens "Step n: <title>.", `HomePage.test.tsx` checks), re-record, and run `e2e/tour-video-sync.mjs` and `e2e/home-page.mjs`. The sync check can fail on a loaded machine: re-run before suspecting the script
 - `e2e/team-flow.mjs` walks the first-run coach flow; run it with the other `e2e/*.mjs` scripts after UI changes

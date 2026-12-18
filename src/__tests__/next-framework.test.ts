@@ -152,6 +152,7 @@ describe('page metadata', () => {
   it.each([
     ['@/app/games/page', 'Game ideas — LuchoAI4Coaches'],
     ['@/app/privacy/page', 'Privacy — LuchoAI4Coaches'],
+    ['@/app/subscribe/page', 'Subscriptions — LuchoAI4Coaches'],
   ])('%s sets the tab title', (modulePath, title) => {
     const { metadata } = loadWithBasePath<{ metadata: Metadata }>(modulePath, '');
     expect(metadata.title).toBe(title);

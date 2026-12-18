@@ -4,8 +4,9 @@ import Header from '@/components/Header';
 import Icon from '@/components/Icon';
 import DeleteCoachData from '@/components/DeleteCoachData';
 import { getFreeKey } from '@/lib/free-key';
-import { PROVIDERS } from '@/lib/providers';
+import { getProvider } from '@/lib/providers';
 import {
+  AI_COMPANY,
   AI_COMPANY_POLICIES,
   COMPANY_RULES,
   CONTROLS,
@@ -61,6 +62,8 @@ export default function PrivacyPage() {
   // The free trial only exists in builds made with the deploy's free key, so the page only
   // describes it when this build has one.
   const freeTrial = getFreeKey() !== null;
+  const company = getProvider(AI_COMPANY);
+  const companyPolicy = AI_COMPANY_POLICIES[AI_COMPANY];
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -144,25 +147,16 @@ export default function PrivacyPage() {
           </div>
 
           <h3 className="pt-2 font-bold text-gray-800">Which AI company gets it</h3>
-          <p className="text-sm text-gray-700">Only the one your coach uses:</p>
-          <ul className="space-y-2">
-            {PROVIDERS.map((provider) => {
-              const policy = AI_COMPANY_POLICIES[provider.id];
-              const note = provider.id === 'gemini' && freeTrial ? FREE_TRIAL_NOTE : policy.note;
-              return (
-                <li key={provider.id} className="flex items-start gap-3 text-sm text-gray-700">
-                  <Icon name={provider.logo} />
-                  <div className="space-y-0.5">
-                    <p className="font-semibold text-gray-900">{provider.name}</p>
-                    {note && <p>{note}</p>}
-                    <p>
-                      <ExternalLink href={policy.href}>{policy.linkText}</ExternalLink>
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="flex items-start gap-3 text-sm text-gray-700">
+            <Icon name={company.logo} />
+            <div className="space-y-0.5">
+              <p className="font-semibold text-gray-900">{company.name}, and no other company</p>
+              <p>{FREE_TRIAL_NOTE}</p>
+              <p>
+                <ExternalLink href={companyPolicy.href}>{companyPolicy.linkText}</ExternalLink>
+              </p>
+            </div>
+          </div>
           <p className="text-sm text-gray-700">{COMPANY_RULES}</p>
         </section>
 

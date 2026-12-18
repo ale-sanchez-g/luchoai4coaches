@@ -1,12 +1,15 @@
 // Takes a numbered screenshot of every page and every step of the coach journey, at three sizes,
 // into e2e/screenshots/review/<size>/ with an index.html to flick through them. The AI is mocked.
-// Needs a build with an empty base path: NODE_ENV=production NEXT_PUBLIC_BASE_PATH= npm run build
+// Needs a build with an empty base path and a stand-in free key:
+// NODE_ENV=production NEXT_PUBLIC_BASE_PATH= GEMINI_KEY=AIza-e2e npm run build
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { geminiReply, isGeminiRequest, requireFreeTrialBuild } from './mock-ai.mjs';
 
 const OUT = path.resolve('out');
+requireFreeTrialBuild(OUT);
 const ROOT = path.resolve('e2e/screenshots/review');
 fs.rmSync(ROOT, { recursive: true, force: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
@@ -50,13 +53,7 @@ const PLAN = {
     ],
   })),
 };
-const reply = (text) => ({
-  status: 200,
-  headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' },
-  body: JSON.stringify({ id: 'msg_r', type: 'message', role: 'assistant', model: 'claude-opus-4-8',
-    content: [{ type: 'text', text }], stop_reason: 'end_turn', stop_sequence: null,
-    usage: { input_tokens: 1, output_tokens: 1 } }),
-});
+const reply = geminiReply;
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const index = [];
@@ -65,10 +62,10 @@ for (const [name, width, height] of [['phone-320', 320, 568], ['phone-375', 375,
   fs.mkdirSync(dir, { recursive: true });
   const context = await browser.newContext({ viewport: { width, height } });
   await context.route(/^https:\/\/(?!localhost)/, (r) =>
-    r.request().url().startsWith('https://api.anthropic.com/') ? r.fallback() : r.abort());
+    isGeminiRequest(r.request().url()) ? r.fallback() : r.abort());
   const page = await context.newPage();
   let mode = 'ok';
-  await page.route('https://api.anthropic.com/**', (route) => {
+  await page.route('https://generativelanguage.googleapis.com/**', (route) => {
     if (mode === 'error') return route.fulfill({ status: 401, headers: { 'access-control-allow-origin': '*' }, body: '{}' });
     const body = route.request().postData() ?? '';
     return route.fulfill(reply(body.includes('4-session training block') ? JSON.stringify(PLAN)
@@ -92,7 +89,7 @@ for (const [name, width, height] of [['phone-320', 320, 568], ['phone-375', 375,
     await page.waitForTimeout(400);
   };
 
-  // First visit, no AI key: every page.
+  // First visit, before the free trial starts: every page.
   await go('/'); await shot('home-first-visit');
   await page.locator('video, button:has-text("Play")').first().scrollIntoViewIfNeeded().catch(() => {});
   await shot('home-top', false);
@@ -100,18 +97,16 @@ for (const [name, width, height] of [['phone-320', 320, 568], ['phone-375', 375,
   await page.waitForTimeout(6000);
   await shot('home-tour-playing', false);
   await go('/'); await menu(); if (width < 768) await shot('menu-open', false);
-  await go('/coach/'); await shot('ask-needs-key');
-  await go('/training/'); await shot('plans-needs-key');
-  await go('/profile/'); await shot('team-needs-key');
-  await go('/games/'); await shot('games-no-team-no-key');
+  await go('/coach/'); await shot('ask-before-start');
+  await go('/training/'); await shot('plans-before-start');
+  await go('/profile/'); await shot('team-before-start');
+  await go('/games/'); await shot('games-no-team');
   await go('/privacy/'); await shot('privacy-empty');
   await page.goto(`${base}/nowhere/`); await shot('not-found');
 
-  // Switch on the assistant.
+  // Start the free trial.
   await go('/profile/');
-  await page.getByLabel('AI key').fill('sk-ant-e2e-key');
-  await shot('key-typed', false);
-  await page.getByRole('button', { name: /Start training/ }).click();
+  await page.getByRole('button', { name: 'Start free' }).click();
   await page.getByRole('heading', { level: 1, name: 'Tell us about your team' }).waitFor();
   await shot('team-form-empty');
   await page.getByRole('button', { name: 'Save my team' }).click();
@@ -167,7 +162,7 @@ for (const [name, width, height] of [['phone-320', 320, 568], ['phone-375', 375,
   await page.getByRole('button', { name: 'Yes, delete everything' }).click();
   await page.getByRole('status').filter({ hasText: 'has been deleted' }).waitFor();
   await shot('privacy-deleted');
-  await go('/profile/'); await shot('after-delete-back-to-key');
+  await go('/profile/'); await shot('after-delete-back-to-start');
   if (errors.length) console.log(`FAIL ${name} page errors: ${errors.join('; ')}`);
   await context.close();
 }

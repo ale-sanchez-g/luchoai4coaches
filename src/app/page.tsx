@@ -5,6 +5,7 @@ import Icon from '@/components/Icon';
 import { FREE_PLAN_LIMIT, FREE_QUESTION_LIMIT, getFreeKey } from '@/lib/free-key';
 import type { IconName } from '@/lib/icons';
 import { MAX_SAVED_PLANS } from '@/lib/storage';
+import { SUBSCRIBE_LINK } from '@/lib/subscriptions';
 
 interface Step {
   icon: IconName;
@@ -17,7 +18,7 @@ interface Area {
   icon: IconName;
   title: string;
   text: string;
-  needsKey: boolean;
+  usesTrial: boolean;
   linkText: string;
 }
 
@@ -33,23 +34,22 @@ interface Question {
 }
 
 const PRIVACY_LINK = { href: '/privacy', text: 'Read the privacy page' };
+const SUBSCRIPTION_LINK = { href: SUBSCRIBE_LINK.href, text: 'See the free and paid options' };
 
 // The single-player app is a separate site with its own saved data: this page only links to it.
 const PLAYER_APP_URL = 'https://ale-sanchez-g.github.io/luchoAI/';
 
-const KEY_COMPANIES = 'Claude, OpenAI, Gemini or Hugging Face';
-
-// The free trial only exists in builds made with the deploy's free key, so the page only
-// promises it when this build has one.
+// The AI coach runs only on builds made with the deploy's free key, so the page only promises
+// it when this build has one.
 function firstStep(freeTrial: boolean): Step {
   return {
     icon: 'robot',
     title: 'Switch on your AI assistant',
     text: freeTrial
-      ? `Tap “Try it free” for ${FREE_QUESTION_LIMIT} questions and ${FREE_PLAN_LIMIT} ` +
-        `session plans. To keep going, paste in an AI key from ${KEY_COMPANIES}.`
-      : `Pick an AI company (${KEY_COMPANIES}) and paste in its AI key. ` +
-        'It stays on this device.',
+      ? `Tap “Start free” for ${FREE_QUESTION_LIMIT} questions and ${FREE_PLAN_LIMIT} ` +
+        'session plans. No sign-up and no AI key. A subscription with more is coming soon.'
+      : 'The AI coach is not switched on for this copy of the site yet. The game ideas work ' +
+        'without it.',
   };
 }
 
@@ -73,7 +73,7 @@ const STEPS_AFTER_KEY: Step[] = [
     title: 'Ask when you are stuck',
     text:
       'Ask about a drill, a noisy group, fair playing time or match day. Browse new game ' +
-      'ideas every Monday, with no AI key needed.',
+      'ideas every Monday, free for everyone.',
   },
 ];
 
@@ -85,7 +85,7 @@ const AREAS: Area[] = [
     text:
       'A 4-week block made for your players’ age, your squad size, session length and kit. ' +
       `Every drill says how to organise the group. Save up to ${MAX_SAVED_PLANS} plans.`,
-    needsKey: true,
+    usesTrial: true,
     linkText: 'Make a plan',
   },
   {
@@ -95,7 +95,7 @@ const AREAS: Area[] = [
     text:
       'Ask what to run on Saturday, how to handle a child who will not join in, or how to ' +
       'share playing time fairly. It only talks football coaching.',
-    needsKey: true,
+    usesTrial: true,
     linkText: 'Ask a question',
   },
   {
@@ -105,7 +105,7 @@ const AREAS: Area[] = [
     text:
       'Four new games every Monday for everyone with a ball, pairs, the whole group and ' +
       'something new, plus a match-day mission for the children to try.',
-    needsKey: false,
+    usesTrial: false,
     linkText: "See this week's games",
   },
   {
@@ -115,7 +115,7 @@ const AREAS: Area[] = [
     text:
       'One short form. Plans and answers fit your squad and how much you have coached, and ' +
       'the game ideas follow what you want to work on.',
-    needsKey: false,
+    usesTrial: false,
     linkText: 'Set up your team',
   },
 ];
@@ -139,10 +139,10 @@ const COACH_POINTS: Point[] = [
       'about a child, it points you to your club’s welfare officer and safeguarding steps.',
   },
   {
-    title: 'You stay in charge of the AI.',
+    title: 'Free to try, no surprise bills.',
     text:
-      'Your key is only sent to the AI company you picked. AI companies can charge for use, ' +
-      'so check their prices and set a spending limit.',
+      'The free trial needs no card and no AI key. Your question and team profile go to ' +
+      'Google Gemini to answer. Your saved plans never leave this device.',
   },
   {
     title: 'Games that include everyone.',
@@ -166,28 +166,22 @@ function questions(freeTrial: boolean): Question[] {
         '18, and the game ideas are written for ages 8 and up.',
     },
     {
-      question: 'What is an AI key?',
-      answer:
-        'A code, a bit like a password, from an AI company such as Anthropic (Claude), OpenAI, ' +
-        'Google (Gemini) or Hugging Face. It lets LuchoAI4Coaches ask that AI for coaching tips. ' +
-        'You make one on the company’s website and paste it in once.',
-    },
-    {
       question: 'Does it cost anything?',
       answer:
-        'LuchoAI4Coaches is free, and so are the game ideas. The coach and session plans use ' +
-        'your AI key, and the AI company may charge for that.' +
+        'The game ideas, your team profile and saved plans are free.' +
         (freeTrial
-          ? ` You can try ${FREE_QUESTION_LIMIT} questions and ${FREE_PLAN_LIMIT} session ` +
-            'plans for free first.'
-          : ''),
+          ? ` The AI coach and session plans come with a free trial of ${FREE_QUESTION_LIMIT} ` +
+            `questions and ${FREE_PLAN_LIMIT} plans, so you can see how it works.`
+          : '') +
+        ' A subscription with more saved plans and longer chats is coming soon.',
+      link: SUBSCRIPTION_LINK,
     },
     {
       question: 'Where is my information saved?',
       answer:
         'Your team and plans are saved only in this browser, on this device, and clearing ' +
         'your browser data deletes them. When you chat or make a plan, your question and ' +
-        'team profile go to the AI company you picked so it can answer.',
+        'team profile go to Google Gemini so it can answer.',
       link: PRIVACY_LINK,
     },
     {
@@ -265,11 +259,11 @@ export default function HomePage() {
                 </a>
               </div>
               <p className="mt-4 text-sm text-green-50">
-                No sign-up. No AI key yet?{' '}
+                No sign-up, no AI key.{' '}
                 <Link href="/games" className="font-semibold text-white underline">
                   Game ideas
                 </Link>{' '}
-                work without one.
+                are always free.
               </p>
             </div>
             <HowItWorksVideo />
@@ -322,12 +316,12 @@ export default function HomePage() {
                     <Icon name={area.icon} size={48} />
                     <span
                       className={`rounded-full px-3 py-1 text-xs font-bold ${
-                        area.needsKey
+                        area.usesTrial
                           ? 'bg-amber-100 text-amber-900'
                           : 'bg-green-100 text-green-900'
                       }`}
                     >
-                      {area.needsKey ? 'Uses your AI key' : 'No AI key needed'}
+                      {area.usesTrial ? 'Free trial' : 'Always free'}
                     </span>
                   </div>
                   <h3 className="mt-3 text-xl font-bold text-gray-900">{area.title}</h3>
@@ -466,6 +460,12 @@ export default function HomePage() {
             LuchoAI for players
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
+          <Link
+            href={SUBSCRIPTION_LINK.href}
+            className="font-semibold text-pitch-green underline hover:text-pitch-dark"
+          >
+            Subscriptions
+          </Link>
           <Link
             href={PRIVACY_LINK.href}
             className="font-semibold text-pitch-green underline hover:text-pitch-dark"

@@ -26,7 +26,7 @@ describe('privacy page content', () => {
     expect(keys).not.toContain(STORAGE_KEYS.FREE_PLANS_USED);
 
     const withTrial = JSON.stringify([savedItems(true), parentPoints(true)]);
-    expect(withTrial).toMatch(/Try it free/);
+    expect(withTrial).toMatch(/free trial needs no account/);
   });
 
   it('links every AI company to its own rules over https', () => {
@@ -53,7 +53,7 @@ describe('privacy page content', () => {
     const source = (file: string): string =>
       fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
     for (const [label, file] of [
-      ['Switch', 'app/coach/page.tsx'],
+      ['Remove', 'components/TrainingPlan.tsx'],
     ]) {
       expect(text).toContain(`“${label}”`);
       expect(source(file)).toMatch(new RegExp(`>\\s*${label}\\s*<`));

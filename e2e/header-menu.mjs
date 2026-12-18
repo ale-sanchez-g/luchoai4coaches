@@ -1,6 +1,6 @@
 // The responsive header in a real browser: on phones a three-line button opens a full-screen
 // menu; from 768px wide the links sit in the bar.
-// Usage: NODE_ENV=production NEXT_PUBLIC_BASE_PATH= npm run build && node e2e/header-menu.mjs
+// Usage: NODE_ENV=production NEXT_PUBLIC_BASE_PATH= GEMINI_KEY=AIza-e2e npm run build && node e2e/header-menu.mjs
 // Checks every page at phone, tablet and desktop sizes (sizes, what is on show, no sideways
 // scroll), then the menu itself: it covers the screen, marks the page you are on, keeps keyboard
 // focus inside, stops the page behind from scrolling, closes with its X, Escape and a link, and
@@ -10,8 +10,10 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { FREE_TRIAL, requireFreeTrialBuild } from './mock-ai.mjs';
 
 const OUT = path.resolve('out');
+requireFreeTrialBuild(OUT);
 const SHOTS = path.resolve('e2e/screenshots');
 fs.mkdirSync(SHOTS, { recursive: true });
 
@@ -66,11 +68,7 @@ const WIDE = [
 
 // Returning coaches see the header on every page; first-run set-up screens have none.
 const RETURNING_COACH = {
-  luchoai4coaches_provider_config: JSON.stringify({
-    provider: 'anthropic',
-    model: 'claude-opus-4-8',
-    apiKey: 'sk-ant-e2e',
-  }),
+  luchoai4coaches_provider_config: JSON.stringify(FREE_TRIAL),
   luchoai4coaches_team_profile: JSON.stringify({
     teamName: 'Tigers',
     age: 9,

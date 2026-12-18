@@ -85,32 +85,32 @@ describe('HomePage', () => {
   it('only promises the free trial when this build has the free key', () => {
     delete process.env.NEXT_PUBLIC_FREE_KEY_ENC;
     const { unmount } = render(<HomePage />);
-    expect(screen.queryByText(/Try it free/)).not.toBeInTheDocument();
-    expect(within(stepsList()).getByText(/Pick an AI company/)).toBeInTheDocument();
+    expect(screen.queryByText(/Start free/)).not.toBeInTheDocument();
+    expect(within(stepsList()).getByText(/not switched on for this copy/)).toBeInTheDocument();
     unmount();
 
     process.env.NEXT_PUBLIC_FREE_KEY_ENC = encodeFreeKey('AIza-test-key-for-the-home-page');
     render(<HomePage />);
     expect(
-      within(stepsList()).getByText(/Tap “Try it free” for 5 questions and 2 session plans/),
+      within(stepsList()).getByText(/Tap “Start free” for 5 questions and 2 session plans/),
     ).toBeInTheDocument();
-    expect(screen.getByText(/try 5 questions and 2 session plans for free/)).toBeInTheDocument();
+    expect(screen.getByText(/free trial of 5 questions and 2 plans/)).toBeInTheDocument();
   });
 
-  it('says which parts need an AI key and links to each one', () => {
+  it('says which parts use the free trial and links to each one', () => {
     render(<HomePage />);
     const section = screen.getByRole('region', { name: 'What you can do' });
     const cards = within(section).getAllByRole('listitem');
     const summary = cards.map((card) => ({
       title: within(card).getByRole('heading', { level: 3 }).textContent,
-      tag: within(card).getByText(/AI key/).textContent,
+      tag: within(card).getByText(/^(Free trial|Always free)$/).textContent,
       href: within(card).getByRole('link').getAttribute('href'),
     }));
     expect(summary).toEqual([
-      { title: 'Session plans', tag: 'Uses your AI key', href: '/training' },
-      { title: 'Ask the coach', tag: 'Uses your AI key', href: '/coach' },
-      { title: 'Game ideas', tag: 'No AI key needed', href: '/games' },
-      { title: 'Your team', tag: 'No AI key needed', href: '/profile' },
+      { title: 'Session plans', tag: 'Free trial', href: '/training' },
+      { title: 'Ask the coach', tag: 'Free trial', href: '/coach' },
+      { title: 'Game ideas', tag: 'Always free', href: '/games' },
+      { title: 'Your team', tag: 'Always free', href: '/profile' },
     ]);
   });
 
@@ -120,7 +120,7 @@ describe('HomePage', () => {
     expect(within(section).getByText(/saved in this browser, on this device/)).toBeInTheDocument();
     expect(within(section).getByText(/No children’s details/)).toBeInTheDocument();
     expect(within(section).getByText(/welfare officer/)).toBeInTheDocument();
-    expect(within(section).getByText(/set a spending limit/)).toBeInTheDocument();
+    expect(within(section).getByText(/saved plans never leave this device/)).toBeInTheDocument();
   });
 
   it('links to the privacy page for coaches, in the answers and in the footer', () => {
@@ -140,11 +140,11 @@ describe('HomePage', () => {
     );
   });
 
-  it('is honest that questions and the team profile go to the AI company', () => {
+  it('is honest that questions and the team profile go to Google', () => {
     render(<HomePage />);
     const section = screen.getByRole('region', { name: 'Questions' });
     expect(
-      within(section).getByText(/your question and team profile go to the AI company you picked/),
+      within(section).getByText(/your question and team profile go to Google Gemini/),
     ).toBeInTheDocument();
   });
 
@@ -157,7 +157,6 @@ describe('HomePage', () => {
     );
     expect(questions).toEqual([
       'Who is LuchoAI4Coaches for?',
-      'What is an AI key?',
       'Does it cost anything?',
       'Where is my information saved?',
       'Does it replace coaching courses and club rules?',
@@ -172,6 +171,12 @@ describe('HomePage', () => {
       expect(icon).toHaveAttribute('alt', '');
       expect(Number(icon.getAttribute('width'))).toBeGreaterThanOrEqual(28);
     }
+  });
+
+  it('no longer offers coaches their own AI key', () => {
+    process.env.NEXT_PUBLIC_FREE_KEY_ENC = encodeFreeKey('AIza-test-key-for-the-home-page');
+    const { container } = render(<HomePage />);
+    expect(container.textContent).not.toMatch(/paste|your (own )?AI key|Hugging Face|OpenAI/i);
   });
 
   it('does not talk to children or mention the removed features', () => {

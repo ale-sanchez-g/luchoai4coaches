@@ -1,40 +1,22 @@
-import { PROVIDERS, withSupportedModel } from '@/lib/providers';
-import type { AIProviderConfig } from '@/types';
+import { FREE_MODEL, PROVIDERS, getProvider } from '@/lib/providers';
+import pkg from '../../package.json';
 
 describe('providers', () => {
-  it.each(PROVIDERS.map((p) => [p.id, p] as const))(
-    '%s lists its default model in the dropdown',
-    (_id, provider) => {
-      expect(provider.models.map((m) => m.id)).toContain(provider.defaultModel);
+  it('lists Google Gemini as the only AI company', () => {
+    expect(PROVIDERS.map((p) => p.id)).toEqual(['gemini']);
+    expect(getProvider('gemini').name).toBe('Google Gemini');
+  });
+
+  it('runs the free trial on a Gemini model', () => {
+    expect(FREE_MODEL).toMatch(/^gemini-/);
+  });
+
+  // Coaches can no longer bring their own key, so these SDKs would only add weight to every
+  // visit to the Plans and Ask pages. Add one back only with a screen that uses it.
+  it.each(['@anthropic-ai/sdk', 'openai', '@huggingface/inference'])(
+    'does not depend on %s',
+    (name) => {
+      expect(Object.keys(pkg.dependencies)).not.toContain(name);
     },
   );
-
-  describe('withSupportedModel', () => {
-    const saved: AIProviderConfig = {
-      provider: 'huggingface',
-      model: 'openai/gpt-oss-20b',
-      apiKey: 'hf_test-key',
-    };
-
-    it('keeps a model that is still offered', () => {
-      expect(withSupportedModel(saved)).toEqual(saved);
-    });
-
-    it('swaps a retired model for the provider default and keeps the key', () => {
-      expect(withSupportedModel({ ...saved, model: 'HuggingFaceH4/zephyr-7b-beta' })).toEqual({
-        provider: 'huggingface',
-        model: 'openai/gpt-oss-120b',
-        apiKey: 'hf_test-key',
-      });
-    });
-
-    it('leaves other providers on their saved model when it is listed', () => {
-      const anthropic: AIProviderConfig = {
-        provider: 'anthropic',
-        model: 'claude-sonnet-4-6',
-        apiKey: 'sk-ant-test',
-      };
-      expect(withSupportedModel(anthropic)).toBe(anthropic);
-    });
-  });
 });

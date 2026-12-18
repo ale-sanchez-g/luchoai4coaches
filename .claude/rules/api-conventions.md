@@ -2,13 +2,15 @@
 
 ## Architecture Note
 
-LuchoAI is a fully static site (Next.js static export for GitHub Pages). There are **no server-side API routes**. All external calls go directly from the browser to the Anthropic API.
+LuchoAI is a fully static site (Next.js static export for GitHub Pages). There are **no server-side API routes**. All AI calls go directly from the browser to Google Gemini, on the free-trial key baked into the build.
 
-## Anthropic API Usage
+## AI Usage
 
-- All Claude API calls live in `src/lib/claude.ts`
-- Use `dangerouslyAllowBrowser: true` on the Anthropic client (required for browser use)
-- Model: `claude-opus-4-8` — change here only, not scattered across files
+- All AI calls live in `src/lib/claude.ts`. Coaches can no longer bring their own key: every
+  call is a free-trial call (`withFreeAllowance`), on Gemini with the baked-in key
+- Model: `FREE_MODEL` in `src/lib/providers.ts` — change it there only, not scattered across files
+- Gemini is the only provider and `@google/generative-ai` the only AI SDK. The Anthropic, OpenAI
+  and Hugging Face code was removed; add a provider back only with a screen that uses it
 - Always handle errors with user-friendly messages; never leak raw API errors to the UI
 - Max tokens: 1024 for chat, 2048 for training plan generation
 
@@ -30,8 +32,8 @@ All persistence is via `localStorage` through `src/lib/storage.ts`. Every key st
 
 | Key | Type | Purpose |
 |-----|------|---------|
-| `luchoai4coaches_api_key` | `string` | Anthropic API key: legacy copy, written only when the provider is Anthropic |
-| `luchoai4coaches_provider_config` | `JSON` | `AIProviderConfig`: provider, model and key; `free: true` and no key for "Try it free" |
+| `luchoai4coaches_api_key` | `string` | Legacy: an Anthropic key saved by older versions. Never written now; deleted when read |
+| `luchoai4coaches_provider_config` | `JSON` | `AIProviderConfig` with `free: true` and no key, saved by "Start free". An older own-key setup is deleted when read |
 | `luchoai4coaches_team_profile` | `JSON` | Serialised `TeamProfile`: team name (optional), age, squad size, level, coach experience, session minutes, equipment, goals. No child names |
 | `luchoai4coaches_saved_plans` | `JSON` | `SavedPlan[]`, newest first, max 5. A sixth save is refused until the player removes one |
 | `luchoai4coaches_free_questions_used` | `number` | Free Gemini questions spent (limit 5) |
@@ -45,4 +47,4 @@ two free-trial counts, which say nothing about the player and keep the free tria
 
 - Wrap all `claude.ts` calls in try/catch at the component level
 - Show inline error messages in the UI — never `alert()` or `console.error` only
-- API key validation: check `startsWith('sk-ant-')` before attempting any API call
+- When the free trial is used up, the error links to `/subscribe` (`SUBSCRIBE_LINK`)

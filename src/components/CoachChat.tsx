@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import type { Message, TeamProfile, AIProviderConfig } from '@/types';
 import { sendMessage, FREE_LIMIT_MESSAGE } from '@/lib/claude';
+import { SUBSCRIBE_LINK } from '@/lib/subscriptions';
 import { loadContextBatches } from '@/lib/context';
 import type { ContextMessage } from '@/lib/context';
 import { MAX_MESSAGE_LENGTH } from '@/lib/guardrails';
@@ -103,7 +104,7 @@ export default function CoachChat({ providerConfig, teamProfile }: CoachChatProp
       setError(
         err instanceof Error && err.message === FREE_LIMIT_MESSAGE
           ? FREE_LIMIT_MESSAGE
-          : 'Could not reach your coach. Check your AI key and try again.',
+          : 'Could not reach your coach. Check your internet connection and try again.',
       );
     } finally {
       setLoading(false);
@@ -134,7 +135,14 @@ export default function CoachChat({ providerConfig, teamProfile }: CoachChatProp
             </div>
           </div>
         )}
-        {error && <ErrorMessage className="mb-4">{error}</ErrorMessage>}
+        {error && (
+          <ErrorMessage
+            className="mb-4"
+            link={error === FREE_LIMIT_MESSAGE ? SUBSCRIBE_LINK : undefined}
+          >
+            {error}
+          </ErrorMessage>
+        )}
       </div>
 
       <form onSubmit={handleSend} className="flex flex-shrink-0 gap-2 border-t bg-white p-2 sm:p-4">

@@ -1,7 +1,4 @@
 import {
-  getApiKey,
-  setApiKey,
-  clearApiKey,
   getTeamProfile,
   setTeamProfile,
   getProviderConfig,
@@ -35,9 +32,10 @@ const SAMPLE_PROFILE: TeamProfile = {
 };
 
 const SAMPLE_CONFIG: AIProviderConfig = {
-  provider: 'anthropic',
-  model: 'claude-opus-4-8',
-  apiKey: 'sk-ant-test-key',
+  provider: 'gemini',
+  model: 'gemini-3.5-flash-lite',
+  apiKey: '',
+  free: true,
 };
 
 describe('storage', () => {
@@ -45,39 +43,19 @@ describe('storage', () => {
     localStorage.clear();
   });
 
-  describe('apiKey (legacy)', () => {
-    it('returns null when no key is stored', () => {
-      expect(getApiKey()).toBeNull();
-    });
-
-    it('stores and retrieves the api key', () => {
-      setApiKey('sk-ant-test-key');
-      expect(getApiKey()).toBe('sk-ant-test-key');
-    });
-
-    it('clears the api key', () => {
-      setApiKey('sk-ant-test-key');
-      clearApiKey();
-      expect(getApiKey()).toBeNull();
-    });
-  });
-
   describe('providerConfig', () => {
     it('returns null when nothing is stored', () => {
       expect(getProviderConfig()).toBeNull();
     });
 
-    it('stores and retrieves provider config', () => {
+    it('stores and retrieves the free-trial config', () => {
       setProviderConfig(SAMPLE_CONFIG);
       expect(getProviderConfig()).toEqual(SAMPLE_CONFIG);
     });
 
-    it('falls back to legacy api key as anthropic config', () => {
-      setApiKey('sk-ant-test-key');
-      const config = getProviderConfig();
-      expect(config).not.toBeNull();
-      expect(config!.provider).toBe('anthropic');
-      expect(config!.apiKey).toBe('sk-ant-test-key');
+    it('never saves a key with the free trial', () => {
+      setProviderConfig(SAMPLE_CONFIG);
+      expect(localStorage.getItem(STORAGE_KEYS.API_KEY)).toBeNull();
     });
 
     it('clears provider config', () => {
@@ -91,14 +69,24 @@ describe('storage', () => {
       expect(getProviderConfig()).toBeNull();
     });
 
-    it('stores openai provider config', () => {
-      const openaiConfig: AIProviderConfig = {
-        provider: 'openai',
-        model: 'gpt-4o',
-        apiKey: 'sk-test-openai-key',
-      };
-      setProviderConfig(openaiConfig);
-      expect(getProviderConfig()).toEqual(openaiConfig);
+    // Coaches can no longer bring their own key, so one saved by an older version is deleted.
+    it.each([
+      ['an own-key setup', { provider: 'openai', model: 'gpt-4o', apiKey: 'sk-test-openai' }],
+      ['an Anthropic setup', { provider: 'anthropic', model: 'claude-opus-4-8', apiKey: 'sk-ant-x' }],
+    ])('ignores and deletes %s saved by an older version', (_name, config) => {
+      localStorage.setItem(STORAGE_KEYS.PROVIDER_CONFIG, JSON.stringify(config));
+      localStorage.setItem(STORAGE_KEYS.API_KEY, 'sk-ant-x');
+
+      expect(getProviderConfig()).toBeNull();
+      expect(localStorage.getItem(STORAGE_KEYS.PROVIDER_CONFIG)).toBeNull();
+      expect(localStorage.getItem(STORAGE_KEYS.API_KEY)).toBeNull();
+    });
+
+    it('deletes a legacy key saved on its own instead of using it', () => {
+      localStorage.setItem(STORAGE_KEYS.API_KEY, 'sk-ant-legacy');
+
+      expect(getProviderConfig()).toBeNull();
+      expect(localStorage.getItem(STORAGE_KEYS.API_KEY)).toBeNull();
     });
   });
 
@@ -203,11 +191,14 @@ describe('storage', () => {
       seedPlayerApp();
       expect(getTeamProfile()).toBeNull();
       expect(getProviderConfig()).toBeNull();
-      expect(getApiKey()).toBeNull();
       expect(getSavedPlans()).toEqual([]);
       expect(getFreeQuestionsLeft()).toBe(FREE_QUESTION_LIMIT);
       expect(getFreePlansLeft()).toBe(FREE_PLAN_LIMIT);
       expect(hasCoachData()).toBe(false);
+      // Deleting an old own key of this app's must leave the other app's key alone.
+      for (const [key, value] of Object.entries(PLAYER_APP)) {
+        expect(localStorage.getItem(key)).toBe(value);
+      }
     });
 
     it('is left as it was when this app saves and deletes its own data', () => {

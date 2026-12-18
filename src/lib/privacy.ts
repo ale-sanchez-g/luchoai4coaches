@@ -5,7 +5,7 @@ import { MAX_SAVED_PLANS, STORAGE_KEYS } from './storage';
 import type { StorageKey } from './storage';
 
 /** Change this whenever what LuchoAI4Coaches saves, or what it sends and where, changes. */
-export const PRIVACY_UPDATED = { iso: '2026-12-14', label: '14 December 2026' };
+export const PRIVACY_UPDATED = { iso: '2026-12-18', label: '18 December 2026' };
 
 export interface PrivacyPoint {
   title: string;
@@ -39,7 +39,7 @@ export const SHORT_VERSION: PrivacyPoint[] = [
     title: 'Sent only to get an answer.',
     text:
       'When you ask a question or make a plan, your question and team profile go straight to ' +
-      'the AI company you chose, so it can reply.',
+      'Google Gemini, so it can reply.',
   },
   {
     title: 'No children’s names.',
@@ -71,11 +71,11 @@ export function savedItems(freeTrial: boolean): SavedItem[] {
     },
     {
       icon: 'robot',
-      title: 'Your AI company and key',
+      title: 'That you started the free trial',
       text:
-        'The AI company and model that were picked, and the AI key, so LuchoAI4Coaches can ask ' +
-        'that AI your questions.' +
-        (freeTrial ? ' “Try it free” saves no key.' : ''),
+        'So the coach opens straight away next time. No AI key is saved. An AI key saved by an ' +
+        'older version of LuchoAI4Coaches is deleted the next time you open the coach, plans ' +
+        'or team page.',
       keys: [STORAGE_KEYS.PROVIDER_CONFIG, STORAGE_KEYS.API_KEY],
     },
     {
@@ -132,36 +132,22 @@ export const NEVER_SENT = 'your saved plans.';
  * a provider fails to compile until the privacy page says where its questions go.
  */
 export const AI_COMPANY_POLICIES: Record<AIProvider, CompanyPolicy> = {
-  anthropic: {
-    href: 'https://www.anthropic.com/legal/privacy',
-    linkText: 'Anthropic privacy policy',
-  },
-  openai: {
-    href: 'https://openai.com/policies/privacy-policy/',
-    linkText: 'OpenAI privacy policy',
-  },
   gemini: {
     href: 'https://ai.google.dev/gemini-api/terms',
     linkText: 'Gemini API terms',
   },
-  huggingface: {
-    href: 'https://huggingface.co/docs/inference-providers/security',
-    linkText: 'Hugging Face data security',
-    note:
-      'Hugging Face passes each question to a partner company that runs the AI model, and ' +
-      'that company’s rules apply too.',
-  },
 };
 
+/** The only AI company LuchoAI4Coaches sends anything to. */
+export const AI_COMPANY: AIProvider = 'gemini';
+
 export const FREE_TRIAL_NOTE =
-  '“Try it free” uses Google Gemini with LuchoAI4Coaches’ own key, so free questions and plans ' +
+  'The free trial uses Google Gemini with LuchoAI4Coaches’ own key, so free questions and plans ' +
   'go to Google.';
 
 export const COMPANY_RULES =
-  'Each company has its own rules about how long it keeps what it receives, whether its staff ' +
-  'can read it and whether it uses it to improve its AI. With your own key, the rules of the ' +
-  'account that key came from apply, so check that company’s privacy policy and account ' +
-  'settings.';
+  'Google has its own rules about how long it keeps what it receives, whether its staff can ' +
+  'read it and whether it uses it to improve its AI. Read its terms for the details.';
 
 export const GITHUB_PRIVACY_URL =
   'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
@@ -180,9 +166,7 @@ export const CONTROLS: PrivacyPoint[] = [
   },
   {
     title: 'Delete some of it.',
-    text:
-      'Remove a saved plan on the Training page, or tap “Switch” on the coach page to ' +
-      'remove the AI key.',
+    text: 'Tap “Remove” next to a saved plan on the Training page.',
   },
   {
     title: 'Delete all of it.',
@@ -193,27 +177,20 @@ export const CONTROLS: PrivacyPoint[] = [
   {
     title: 'What an AI company already has.',
     text:
-      'LuchoAI4Coaches can’t delete it, because it never had it. If you used your own ' +
-      'key, ask that company through the account the key came from.',
+      'LuchoAI4Coaches can’t delete what Google received, because LuchoAI4Coaches never had ' +
+      'it. Google’s terms say what it keeps.',
   },
 ];
 
 export function parentPoints(freeTrial: boolean): PrivacyPoint[] {
   return [
-    {
-      title: 'Making an AI key.',
-      text:
-        'It comes from an account with an AI company. The account holder chooses which ' +
-        'company gets the questions and can set a spending limit.',
-    },
     ...(freeTrial
       ? [
           {
-            title: '“Try it free” needs no account.',
+            title: 'The free trial needs no account.',
             text:
               `It sends up to ${FREE_QUESTION_LIMIT} questions and ${FREE_PLAN_LIMIT} plans to ` +
-              'Google with LuchoAI4Coaches’ own key. To choose the company yourself, add your ' +
-              'own key instead.',
+              'Google with LuchoAI4Coaches’ own key. Nobody makes an account or an AI key.',
           },
         ]
       : []),

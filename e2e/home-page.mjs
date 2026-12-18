@@ -171,9 +171,9 @@ for (const vp of [
   });
 
   await step('a question opens to show its answer', async () => {
-    const answer = page.getByText(/A code, a bit like a password/);
+    const answer = page.getByText(/The game ideas, your team profile and saved plans are free/);
     expect(!(await answer.isVisible()), 'answer showing before it was opened');
-    await page.getByText('What is an AI key?').click();
+    await page.getByText('Does it cost anything?').click();
     await answer.waitFor();
     await page.waitForTimeout(300); // let the + finish turning into a cross
     await shot('4-question-open');
@@ -206,7 +206,7 @@ for (const vp of [
 
   await step('the voice speaks while a line plays, and is quiet either side', async () => {
     if (!h264) return;
-    // "Pick an AI company, then paste in your key." with a breath on either side.
+    // The step 1 line after its title, with a breath on either side.
     const line = TIMELINE.find((l) => l.id === 'step1-2');
     const end = line.start + line.ms / 1000;
     // Listens through Web Audio, by the video's own clock, from just before the line to after it.

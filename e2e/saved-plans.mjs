@@ -1,12 +1,14 @@
 // End-to-end check of the saved training plans flow in a real browser.
-// Usage: NODE_ENV=production npm run build && node e2e/saved-plans.mjs
+// Usage: NODE_ENV=production NEXT_PUBLIC_BASE_PATH= GEMINI_KEY=AIza-e2e npm run build && node e2e/saved-plans.mjs
 // Screenshots land in e2e/screenshots (gitignored). Exits non-zero on any failed step.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { FREE_TRIAL, mockGemini, requireFreeTrialBuild } from './mock-ai.mjs';
 
 const OUT = path.resolve('out');
+requireFreeTrialBuild(OUT);
 const SHOTS = path.resolve('e2e/screenshots');
 fs.mkdirSync(SHOTS, { recursive: true });
 
@@ -62,23 +64,13 @@ for (const vp of [
   planCount = 0;
   const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
   const page = await context.newPage();
-  await page.route('https://api.anthropic.com/**', (route) =>
-    route.fulfill({
-      status: 200,
-      headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' },
-      body: JSON.stringify({
-        id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-opus-4-8',
-        content: [{ type: 'text', text: JSON.stringify(fakePlan()) }],
-        stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 },
-      }),
-    }),
-  );
-  await page.addInitScript(() => {
+  await mockGemini(page, () => JSON.stringify(fakePlan()), { unlimited: true });
+  await page.addInitScript((freeTrial) => {
     if (localStorage.getItem('seeded')) return;
     localStorage.setItem('seeded', '1');
-    localStorage.setItem('luchoai4coaches_provider_config', JSON.stringify({ provider: 'anthropic', model: 'claude-opus-4-8', apiKey: 'sk-ant-e2e' }));
+    localStorage.setItem('luchoai4coaches_provider_config', JSON.stringify(freeTrial));
     localStorage.setItem('luchoai4coaches_team_profile', JSON.stringify({ teamName: 'Tigers', age: 9, squadSize: 12, skillLevel: 'beginner', coachExperience: 'first-time', sessionMinutes: 60, equipment: ['cones'], goals: ['Passing'] }));
-  });
+  }, FREE_TRIAL);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const savedCount = () => page.locator('#saved-plans-heading').innerText();
