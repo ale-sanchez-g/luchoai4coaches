@@ -1,5 +1,5 @@
 /**
- * WCAG 2.1 AA colour contrast for the colour pairs LuchoAI paints (success criteria 1.4.3 and
+ * WCAG 2.1 AA colour contrast for the colour pairs this app paints (success criteria 1.4.3 and
  * 1.4.11): text needs 4.5:1 against its background; large text (24px, or 18.66px bold) and marks
  * that carry meaning, such as focus rings, need 3:1. The colours come from tailwind.config.ts and
  * Tailwind's palette, so changing a token re-checks every pair that uses it. e2e/wcag-aa.mjs holds

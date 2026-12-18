@@ -23,7 +23,7 @@ const WELCOME: Message = {
   id: 'welcome',
   role: 'assistant',
   content:
-    "¡Hola! I'm LuchoAI, here to help you coach your team. Tell me about your squad on the Team page for advice that fits, or just ask: what to run at training, how to handle a tricky group, or how to plan a match day.",
+    "¡Hola! I'm LuchoAI4Coaches, here to help you coach your team. Tell me about your squad on the Team page for advice that fits, or just ask: what to run at training, how to handle a tricky group, or how to plan a match day.",
   timestamp: new Date(),
 };
 
@@ -31,7 +31,7 @@ function buildWelcome(profile: TeamProfile | null): Message {
   if (!profile) return WELCOME;
   return {
     ...WELCOME,
-    content: `¡Hola${profile.teamName ? `, coach of ${profile.teamName}` : ''}! I'm LuchoAI, here to help you coach your team of ${profile.squadSize}. What is on your mind for the next session?`,
+    content: `¡Hola${profile.teamName ? `, coach of ${profile.teamName}` : ''}! I'm LuchoAI4Coaches, here to help you coach your team of ${profile.squadSize}. What is on your mind for the next session?`,
   };
 }
 

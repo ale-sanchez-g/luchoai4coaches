@@ -152,7 +152,7 @@ for (const [width, height] of VIEWPORTS) {
   await page.reload({ waitUntil: 'networkidle' });
   check((await page.getByLabel('Players').inputValue()) === '12', `${tag} the team survives a reload`);
   await page.goto(`${base}/privacy/`, { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: 'Delete my LuchoAI data' }).click();
+  await page.getByRole('button', { name: 'Delete my LuchoAI4Coaches data' }).click();
   await page.getByRole('button', { name: 'Yes, delete everything' }).click();
   await page.getByRole('status').filter({ hasText: 'has been deleted' }).waitFor();
   const left = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('luchoai4coaches_')));

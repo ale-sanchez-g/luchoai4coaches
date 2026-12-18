@@ -97,7 +97,7 @@ await step('web manifest is served as valid JSON with icons that exist', async (
   const res = await fetch(`${base}/manifest.webmanifest`);
   assert(res.status === 200, `status ${res.status}`);
   const manifest = await res.json();
-  assert(manifest.short_name === 'LuchoAI', `short_name ${manifest.short_name}`);
+  assert(manifest.short_name === 'LuchoAI4Coaches', `short_name ${manifest.short_name}`);
   for (const icon of manifest.icons) {
     const iconRes = await fetch(`${base}${icon.src}`);
     assert(iconRes.status === 200, `${icon.src} returned ${iconRes.status}`);
@@ -148,7 +148,7 @@ for (const visitor of ['first-visit', 'returning']) {
         const text = await page.locator('body').innerText();
         assert(text.trim().length > 40, 'page is blank');
         const title = await page.title();
-        assert(/LuchoAI/.test(title), `title "${title}"`);
+        assert(/LuchoAI4Coaches/.test(title), `title "${title}"`);
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         );
@@ -263,7 +263,7 @@ await step('the single-player app’s data on the same site is never read or cha
 
   // The player app's AI key must not switch this app's coach on.
   await page.goto(`${base}/coach/`, { waitUntil: 'networkidle' });
-  await page.getByRole('heading', { name: 'Welcome to LuchoAI' }).waitFor();
+  await page.getByRole('heading', { name: 'Welcome to LuchoAI4Coaches' }).waitFor();
 
   const changed = await page.evaluate(
     (items) => Object.keys(items).filter((key) => localStorage.getItem(key) !== items[key]),

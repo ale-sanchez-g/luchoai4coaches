@@ -200,7 +200,7 @@ for (const vp of VIEWPORTS) {
     const { context, outside, errors } = await newContext(vp);
     const page = await context.newPage();
     await page.goto(`${base}/privacy/`, { waitUntil: 'networkidle' });
-    assert((await page.title()) === 'Privacy — LuchoAI', `title "${await page.title()}"`);
+    assert((await page.title()) === 'Privacy — LuchoAI4Coaches', `title "${await page.title()}"`);
     await page.getByRole('heading', { level: 1, name: 'Privacy' }).waitFor();
     await page.getByText('Nothing is saved on this device right now.').waitFor();
     assert(
@@ -251,7 +251,7 @@ for (const vp of VIEWPORTS) {
         fullPage: true,
       });
 
-      const deleteButton = page.getByRole('button', { name: 'Delete my LuchoAI data' });
+      const deleteButton = page.getByRole('button', { name: 'Delete my LuchoAI4Coaches data' });
       assert((await minTargetSize(deleteButton)) >= 24, 'delete button smaller than 24px');
       await deleteButton.click();
       const cancel = page.getByRole('button', { name: 'Cancel' });
@@ -296,9 +296,9 @@ for (const vp of VIEWPORTS) {
 
       // Everything else in the app sees the deletion too.
       await page.goto(`${base}/coach/`, { waitUntil: 'networkidle' });
-      await page.getByRole('heading', { name: 'Welcome to LuchoAI' }).waitFor();
+      await page.getByRole('heading', { name: 'Welcome to LuchoAI4Coaches' }).waitFor();
       await page.goto(`${base}/profile/`, { waitUntil: 'networkidle' });
-      await page.getByRole('heading', { name: 'Welcome to LuchoAI' }).waitFor();
+      await page.getByRole('heading', { name: 'Welcome to LuchoAI4Coaches' }).waitFor();
 
       assert(outside.length === 0, `contacted ${outside.join(', ')}`);
       assert(errors.length === 0, errors.join('; '));
@@ -311,7 +311,7 @@ await step('the delete works with the keyboard alone', async () => {
   const { context, errors } = await newContext(VIEWPORTS[2], RETURNING_COACH);
   const page = await context.newPage();
   await page.goto(`${base}/privacy/`, { waitUntil: 'networkidle' });
-  const deleteButton = page.getByRole('button', { name: 'Delete my LuchoAI data' });
+  const deleteButton = page.getByRole('button', { name: 'Delete my LuchoAI4Coaches data' });
   await deleteButton.focus();
   await page.keyboard.press('Enter');
   await page.getByRole('button', { name: 'Cancel' }).waitFor();
@@ -359,7 +359,7 @@ await step('the single-player app’s data on the same site is not listed or del
     JSON.stringify(lines) === JSON.stringify(ownLines),
     `saved lines ${JSON.stringify(lines)}`,
   );
-  await page.getByRole('button', { name: 'Delete my LuchoAI data' }).click();
+  await page.getByRole('button', { name: 'Delete my LuchoAI4Coaches data' }).click();
   await page.getByRole('button', { name: 'Yes, delete everything' }).click();
   await page.getByRole('status').filter({ hasText: 'has been deleted' }).waitFor();
   const changed = await page.evaluate(
@@ -411,7 +411,7 @@ await step('the home page and the AI key screen lead to the privacy page', async
   await page.waitForURL(`${base}/privacy/`);
 
   await page.goto(`${base}/coach/`, { waitUntil: 'networkidle' });
-  await page.getByRole('heading', { name: 'Welcome to LuchoAI' }).waitFor();
+  await page.getByRole('heading', { name: 'Welcome to LuchoAI4Coaches' }).waitFor();
   await page.screenshot({
     path: path.join(SHOTS, 'privacy-key-screen-link-phone-375.png'),
     fullPage: true,

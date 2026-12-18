@@ -44,7 +44,7 @@ describe('DeleteCoachData', () => {
     seedCoach();
     render(<DeleteCoachData freeTrial />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete my LuchoAI data' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete my LuchoAI4Coaches data' }));
     expect(screen.getByText(/Delete everything\? This can’t be undone/)).toBeInTheDocument();
     // Focus lands on the safe choice, not the one that deletes.
     expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
@@ -53,7 +53,7 @@ describe('DeleteCoachData', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete everything' }));
 
     const done = screen.getByRole('status');
-    expect(done).toHaveTextContent('Everything LuchoAI saved on this device');
+    expect(done).toHaveTextContent('Everything LuchoAI4Coaches saved on this device');
     expect(done).toHaveFocus();
     for (const key of PLAYER_DATA_KEYS) expect(localStorage.getItem(key)).toBeNull();
     expect(localStorage.getItem('luchoai_wellbeing_checkins')).toBe('[]');
@@ -64,10 +64,10 @@ describe('DeleteCoachData', () => {
   it('keeps everything on Cancel and gives focus back to the delete button', () => {
     seedCoach();
     render(<DeleteCoachData freeTrial />);
-    fireEvent.click(screen.getByRole('button', { name: 'Delete my LuchoAI data' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete my LuchoAI4Coaches data' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
-    expect(screen.getByRole('button', { name: 'Delete my LuchoAI data' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Delete my LuchoAI4Coaches data' })).toHaveFocus();
     expect(savedLines()).toHaveLength(3);
     expect(localStorage.getItem(STORAGE_KEYS.TEAM_PROFILE)).not.toBeNull();
   });
@@ -88,8 +88,8 @@ describe('DeleteCoachData', () => {
   it('still offers to delete saved data it cannot read', () => {
     localStorage.setItem(STORAGE_KEYS.TEAM_PROFILE, 'not json');
     render(<DeleteCoachData freeTrial={false} />);
-    expect(savedLines()).toEqual(['Some LuchoAI settings']);
-    fireEvent.click(screen.getByRole('button', { name: 'Delete my LuchoAI data' }));
+    expect(savedLines()).toEqual(['Some LuchoAI4Coaches settings']);
+    fireEvent.click(screen.getByRole('button', { name: 'Delete my LuchoAI4Coaches data' }));
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete everything' }));
     expect(localStorage.getItem(STORAGE_KEYS.TEAM_PROFILE)).toBeNull();
   });
@@ -108,11 +108,11 @@ describe('DeleteCoachData', () => {
       throw new Error('blocked');
     });
     render(<DeleteCoachData freeTrial />);
-    fireEvent.click(screen.getByRole('button', { name: 'Delete my LuchoAI data' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete my LuchoAI4Coaches data' }));
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete everything' }));
 
     expect(screen.getByRole('alert')).toHaveTextContent(/browser settings/);
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Delete my LuchoAI data' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Delete my LuchoAI4Coaches data' })).toHaveFocus();
   });
 });

@@ -143,8 +143,8 @@ for (const vp of [...PHONES, ...WIDE]) {
       await page.goto(`${base}${route.path}`, { waitUntil: 'networkidle' });
       const header = await page.locator('header').boundingBox();
       assert(Math.round(header.height) === 56, `header is ${header.height}px tall`);
-      const brand = page.getByRole('link', { name: 'LuchoAI home' });
-      assert(await brand.isVisible(), 'the LuchoAI name and logo are not on show');
+      const brand = page.getByRole('link', { name: 'LuchoAI4Coaches home' });
+      assert(await brand.isVisible(), 'the LuchoAI4Coaches name and logo are not on show');
       const bar = page.locator('header').getByRole('navigation', { name: 'Main' });
       if (phone) {
         const box = await menuButton(page).boundingBox();

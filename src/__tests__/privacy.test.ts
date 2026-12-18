@@ -12,7 +12,7 @@ import {
 } from '@/lib/privacy';
 
 describe('privacy page content', () => {
-  it('describes every key LuchoAI saves in the browser, exactly once', () => {
+  it('describes every key LuchoAI4Coaches saves in the browser, exactly once', () => {
     // Adding a storage key fails here until the privacy page says what it holds.
     const described = savedItems(true).flatMap((item) => item.keys);
     expect([...described].sort()).toEqual(Object.values(STORAGE_KEYS).sort());

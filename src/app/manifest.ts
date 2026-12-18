@@ -6,8 +6,8 @@ const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'LuchoAI — Your Personal Football Coach',
-    short_name: 'LuchoAI',
+    name: 'LuchoAI4Coaches — Football help for volunteer coaches',
+    short_name: 'LuchoAI4Coaches',
     description: 'AI-augmented coaching for young football players.',
     start_url: `${BASE_PATH}/`,
     scope: `${BASE_PATH}/`,

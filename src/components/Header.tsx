@@ -100,9 +100,13 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40 flex-shrink-0 bg-pitch-dark text-white shadow-lg">
       <div className={BAR}>
-        <Link href="/" aria-label="LuchoAI home" className={`${BRAND} rounded-lg ${FOCUS_RING}`}>
+        <Link
+          href="/"
+          aria-label="LuchoAI4Coaches home"
+          className={`${BRAND} rounded-lg ${FOCUS_RING}`}
+        >
           <Icon name="ball" size={32} />
-          <span>LuchoAI</span>
+          <span>LuchoAI4Coaches</span>
         </Link>
 
         <nav aria-label="Main" className="hidden md:block">
@@ -151,7 +155,7 @@ export default function Header() {
           <div className={BAR}>
             <span aria-hidden="true" className={BRAND}>
               <Icon name="ball" size={32} />
-              LuchoAI
+              LuchoAI4Coaches
             </span>
             <button
               type="button"

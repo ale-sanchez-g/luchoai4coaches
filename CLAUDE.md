@@ -17,7 +17,7 @@ Fully static Next.js site. No server — all AI calls happen from the browser us
 ```
 src/
   app/                  # Next.js App Router
-    page.tsx            # Home: for volunteer coaches, 4 steps, what needs a key, FAQ
+    page.tsx            # Home: for volunteer coaches, 4 steps, what needs a key, FAQ, link to the players' app
     layout.tsx          # Root layout + metadata
     coach/page.tsx      # AI coaching chat
     training/page.tsx   # 4-week session plan generator

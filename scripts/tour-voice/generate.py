@@ -26,8 +26,9 @@ HERE = Path(__file__).resolve().parent
 MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX'
 
 # How the narrator should say things written for readers. Captions keep the written form. Check
-# with --phonemes: "IQ" on its own comes out as /ˈɪk/ ("ick"), and "I.Q." adds pauses.
-SPOKEN = [(r'\bIQ\b', 'eye-Q')]
+# with --phonemes: "IQ" on its own comes out as /ˈɪk/ ("ick"), and "I.Q." adds pauses. The
+# app's name is said "LuchoAI for Coaches", not "four".
+SPOKEN = [(r'\bIQ\b', 'eye-Q'), (r'\bLuchoAI4Coaches\b', 'LuchoAI for Coaches')]
 # Fixes no spelling can make. "Lucho" needs a little stress on "-cho": without it Whisper small
 # heard "Lucha AI" in "Open LuchoAI and tap", where both models hear "Lucho" with it.
 PHONEMES = [('lˈuːtʃəʊ', 'lˈuːtʃˌəʊ')]

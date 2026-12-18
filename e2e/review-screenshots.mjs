@@ -162,7 +162,7 @@ for (const [name, width, height] of [['phone-320', 320, 568], ['phone-375', 375,
   // Games, privacy, delete.
   await go('/games/'); await shot('games-with-team');
   await go('/privacy/'); await shot('privacy-with-data');
-  await page.getByRole('button', { name: 'Delete my LuchoAI data' }).click();
+  await page.getByRole('button', { name: 'Delete my LuchoAI4Coaches data' }).click();
   await shot('privacy-delete-confirm');
   await page.getByRole('button', { name: 'Yes, delete everything' }).click();
   await page.getByRole('status').filter({ hasText: 'has been deleted' }).waitFor();
@@ -174,7 +174,7 @@ for (const [name, width, height] of [['phone-320', 320, 568], ['phone-375', 375,
 await browser.close();
 server.close();
 
-const html = ['<!doctype html><meta charset="utf-8"><title>LuchoAI review screenshots</title>',
+const html = ['<!doctype html><meta charset="utf-8"><title>LuchoAI4Coaches review screenshots</title>',
   '<style>body{font:14px sans-serif;margin:16px;background:#eee}h2{margin-top:32px}',
   '.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}figure{margin:0;background:#fff;padding:6px}',
   'img{max-width:420px;display:block}.d img{max-width:760px}figcaption{padding:4px 0}</style>'];
