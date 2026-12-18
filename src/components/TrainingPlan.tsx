@@ -16,6 +16,12 @@ import type { ContextMessage } from '@/lib/context';
 import ErrorMessage from './ErrorMessage';
 import DrillDiagram from './DrillDiagram';
 import { isDrillSetup } from '@/lib/drill-setups';
+import { SUBSCRIBE_LINK } from '@/lib/subscriptions';
+import Link from 'next/link';
+
+const SAVED_FULL_MESSAGE =
+  `You can keep ${MAX_SAVED_PLANS} plans. Remove one from your saved plans above to make room ` +
+  'for this one.';
 
 interface TrainingPlanViewProps {
   providerConfig: AIProviderConfig;
@@ -68,9 +74,7 @@ export default function TrainingPlanView({
       setViewedSavedId(result.saved.id);
       setSaveError('');
     } else if (result.reason === 'full') {
-      setSaveError(
-        `You can keep ${MAX_SAVED_PLANS} plans. Remove one from your saved plans above to make room for this one.`,
-      );
+      setSaveError(SAVED_FULL_MESSAGE);
     } else {
       setSaveError('Could not save this plan. Your browser storage may be full or turned off.');
     }
@@ -114,7 +118,13 @@ export default function TrainingPlanView({
             <p className="text-xs text-gray-500">
               {outOfFreePlans
                 ? 'No free plans left. Add your own AI key to make more.'
-                : `${freePlansLeft} free ${freePlansLeft === 1 ? 'plan' : 'plans'} left`}
+                : `${freePlansLeft} free ${freePlansLeft === 1 ? 'plan' : 'plans'} left`}{' '}
+              <Link
+                href={SUBSCRIBE_LINK.href}
+                className="font-semibold text-pitch-dark underline hover:decoration-2"
+              >
+                Want more?
+              </Link>
             </p>
           )}
         </div>
@@ -127,7 +137,14 @@ export default function TrainingPlanView({
         </button>
       </div>
 
-      {error && <ErrorMessage className="mb-4">{error}</ErrorMessage>}
+      {error && (
+        <ErrorMessage
+          className="mb-4"
+          link={error === FREE_PLAN_LIMIT_MESSAGE ? SUBSCRIBE_LINK : undefined}
+        >
+          {error}
+        </ErrorMessage>
+      )}
 
       <section aria-labelledby="saved-plans-heading" className="mb-6">
         <h3 id="saved-plans-heading" className="font-semibold text-pitch-dark text-sm">
@@ -177,7 +194,14 @@ export default function TrainingPlanView({
         )}
       </section>
 
-      {saveError && <ErrorMessage className="mb-4">{saveError}</ErrorMessage>}
+      {saveError && (
+        <ErrorMessage
+          className="mb-4"
+          link={saveError === SAVED_FULL_MESSAGE ? SUBSCRIBE_LINK : undefined}
+        >
+          {saveError}
+        </ErrorMessage>
+      )}
 
       {plan && (
         <div className="space-y-4">

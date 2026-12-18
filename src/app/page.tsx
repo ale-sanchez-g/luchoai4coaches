@@ -5,6 +5,7 @@ import Icon from '@/components/Icon';
 import { FREE_PLAN_LIMIT, FREE_QUESTION_LIMIT, getFreeKey } from '@/lib/free-key';
 import type { IconName } from '@/lib/icons';
 import { MAX_SAVED_PLANS } from '@/lib/storage';
+import { SUBSCRIBE_LINK } from '@/lib/subscriptions';
 
 interface Step {
   icon: IconName;
@@ -33,6 +34,7 @@ interface Question {
 }
 
 const PRIVACY_LINK = { href: '/privacy', text: 'Read the privacy page' };
+const SUBSCRIPTION_LINK = { href: SUBSCRIBE_LINK.href, text: 'See the free and paid options' };
 
 // The single-player app is a separate site with its own saved data: this page only links to it.
 const PLAYER_APP_URL = 'https://ale-sanchez-g.github.io/luchoAI/';
@@ -180,7 +182,9 @@ function questions(freeTrial: boolean): Question[] {
         (freeTrial
           ? ` You can try ${FREE_QUESTION_LIMIT} questions and ${FREE_PLAN_LIMIT} session ` +
             'plans for free first.'
-          : ''),
+          : '') +
+        ' A subscription with more saved plans and longer chats is coming soon.',
+      link: SUBSCRIPTION_LINK,
     },
     {
       question: 'Where is my information saved?',
@@ -466,6 +470,12 @@ export default function HomePage() {
             LuchoAI for players
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
+          <Link
+            href={SUBSCRIPTION_LINK.href}
+            className="font-semibold text-pitch-green underline hover:text-pitch-dark"
+          >
+            Subscriptions
+          </Link>
           <Link
             href={PRIVACY_LINK.href}
             className="font-semibold text-pitch-green underline hover:text-pitch-dark"

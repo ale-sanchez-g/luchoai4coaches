@@ -5,7 +5,7 @@ import { HfInference } from '@huggingface/inference';
 import { jsonrepair } from 'jsonrepair';
 import type { Message, TeamProfile, TrainingPlan, AIProviderConfig } from '@/types';
 import { buildSystemPrompt, buildTrainingPlanPrompt } from './prompts';
-import { FREE_PLAN_MODEL, withSupportedModel } from './providers';
+import { FREE_MODEL, withSupportedModel } from './providers';
 import type { ContextMessage } from './context';
 import { getFreeKey } from './free-key';
 import { screenCoachReply, screenUserMessage } from './guardrails';
@@ -25,7 +25,7 @@ export const FREE_PLAN_LIMIT_MESSAGE =
   'You have used your free training plans. Add your own AI key to make more.';
 
 // Free questions and plans run on Gemini with the key baked in at build time; the count is
-// checked before the call and only spent once it succeeds. Plans use the cheapest model.
+// checked before the call and only spent once it succeeds. Both run on the cheapest model.
 async function withFreeAllowance<T>(
   config: AIProviderConfig,
   kind: 'question' | 'plan',
@@ -38,8 +38,7 @@ async function withFreeAllowance<T>(
   if ((isPlan ? getFreePlansLeft() : getFreeQuestionsLeft()) <= 0) {
     throw new Error(isPlan ? FREE_PLAN_LIMIT_MESSAGE : FREE_LIMIT_MESSAGE);
   }
-  const model = isPlan ? FREE_PLAN_MODEL : config.model;
-  const result = await run({ ...config, provider: 'gemini', apiKey: key, model });
+  const result = await run({ ...config, provider: 'gemini', apiKey: key, model: FREE_MODEL });
   if (isPlan) spendFreePlan();
   else spendFreeQuestion();
   return result;

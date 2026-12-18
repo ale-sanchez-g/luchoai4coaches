@@ -544,7 +544,7 @@ try {
   // Step 1: the AI key. A step's title is said while its first screen settles.
   await heading('Welcome to LuchoAI4Coaches');
   if (await app.getByRole('button', { name: 'Try it free' }).count()) {
-    throw new Error('this build has the free trial: rebuild without GEMINI_FREE_API_KEY');
+    throw new Error('this build has the free trial: rebuild without GEMINI_KEY or GEMINI_FREE_API_KEY');
   }
   await say('step1-1');
   await say('step1-2');

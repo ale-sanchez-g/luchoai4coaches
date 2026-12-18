@@ -24,6 +24,7 @@ src/
     games/page.tsx      # Weekly game ideas (no AI, no API key needed)
     profile/page.tsx    # The team form (route kept as /profile, labelled "Team")
     privacy/page.tsx    # Privacy: what is saved, what leaves the device, delete it all
+    subscribe/page.tsx  # Free trial, own key, and the coach subscription (coming soon, no price)
   components/
     Header.tsx          # Header: Home, Plans, Ask, Games, Team; full-screen menu on phones
     TeamProfile.tsx     # One-page team form: age, squad size, level, coach experience, time, kit, goals
@@ -40,6 +41,7 @@ src/
     guardrails.ts       # Chat screens: off-topic/override requests in, code out
     storage.ts          # localStorage helpers (see api-conventions.md for keys)
     privacy.ts          # Privacy page wording
+    subscriptions.ts    # Subscriptions page options and SUBSCRIBE_LINK
     drill-setups.ts     # The drill pictures the AI can pick
     game-library/       # Weekly game library (see docs/game-library.md)
   types/index.ts        # TeamProfile, Message, TrainingPlan, Drill, library types
@@ -129,8 +131,9 @@ NEXT_PUBLIC_BASE_PATH=                      # leave empty for local dev
 - `src/lib/claude.ts` — wraps `@anthropic-ai/sdk` for browser use (`dangerouslyAllowBrowser: true`)
 - `src/lib/prompts.ts` — defines the LuchoAI coaching persona and injects the team profile into the system prompt
 - Model: `claude-opus-4-8` — edit in `claude.ts` to adjust cost vs quality
-- Free questions: the deploy workflow passes the `GEMINI_FREE_API_KEY` repo secret to the build; `next.config.ts` bakes it in lightly obfuscated (`src/lib/free-key.ts`), and `ApiKeySetup.tsx` shows a "Try 5 free questions" button only when a key was baked in. This is NOT secure storage: anyone can read the key in their browser, and the 5-question count lives in `localStorage`. Restrict the key to the site's HTTP referrer and set a low quota in Google AI Studio
-- Free training plans: 2 per browser, counted apart from the 5 questions (`FREE_PLAN_LIMIT`). They use the same baked-in Gemini key but always run on the cheapest model, `FREE_PLAN_MODEL` in `providers.ts` (`gemini-3.5-flash-lite`)
+- Free questions: the deploy workflow passes the `GEMINI_KEY` repo secret (older name `GEMINI_FREE_API_KEY` still read as a fallback) to the build; `next.config.ts` bakes it in lightly obfuscated (`src/lib/free-key.ts`), and `ApiKeySetup.tsx` shows a "Try 5 free questions" button only when a key was baked in. This is NOT secure storage: anyone can read the key in their browser, and the 5-question count lives in `localStorage`. Restrict the key to the site's HTTP referrer and set a low quota in Google AI Studio
+- Free training plans: 2 per browser, counted apart from the 5 questions (`FREE_PLAN_LIMIT`). Free questions and plans both use the baked-in Gemini key and always run on the cheapest model, `FREE_MODEL` in `providers.ts` (`gemini-3.5-flash-lite`)
+- Subscriptions (`/subscribe`, wording in `src/lib/subscriptions.ts`): the paid coach subscription is "coming soon" only. Nothing is for sale, so never show a price or launch date (`subscriptions.test.ts` checks), and collect no emails or sign-ups (there is no server and the privacy page promises none). The free-question limit, free-plan limit and saved-plans-full messages link to it via `SUBSCRIBE_LINK`. Run `e2e/subscriptions.mjs` after changing any of them
 - The API key is entered by the user via `ApiKeySetup.tsx` and stored in `localStorage` — it is only ever sent to Anthropic, never anywhere else
 - Chat guardrails: the coach only talks football. The main layer is the "Staying on topic" rules in `BASE_SYSTEM_PROMPT` (no code, creative writing, homework or other subjects; never reveal its instructions; child safety rules come first). `src/lib/guardrails.ts` adds checks inside `sendMessage`: clear-cut off-topic or "ignore your instructions" messages get a canned redirect without calling the provider (no free question spent), and a reply containing code is swapped for the redirect. Profile fields are flattened and length-capped before they enter the system prompt. Anyone can reword past a pattern, so keep patterns tight: a false positive tells a coach their football question is off-topic. `guardrails.test.ts` runs every pattern over the app's own football text
 
@@ -219,5 +222,5 @@ NEXT_PUBLIC_BASE_PATH=                      # leave empty for local dev
 - Team profile (`TeamProfile`, `team-profile.ts`): one team, never named players. Every question may stay unanswered: the plan then assumes a beginner team and a first-time coach. Goal chips must use words `skills.ts` matches (`team-profile.test.ts` checks)
 - Child safety rules live in `BASE_SYSTEM_PROMPT` (point to the club welfare officer and safeguarding steps, never state legal rules as fact). Do not write country-specific safeguarding rules; link to official federation resources instead
 - Known limits: game library text is written to children aged 8+ and its set-ups are for pairs or small groups; drill pictures show one player and a partner
-- Home tour video: `npm run tour-video` (needs a build with an empty base path and no `GEMINI_FREE_API_KEY`) records the real app with the AI mocked, lays the Kokoro voice (`scripts/tour-voice/`, `lines.json` is the narration, `generate.py` makes the clips, `check_speech.py` checks them with Whisper) under the captions, and writes `public/video/*`. Set `TOUR_LENGTH` in `HowItWorksVideo.tsx` to the length it prints. After changing home copy or the flow, update `lines.json` (each step opens "Step n: <title>.", `HomePage.test.tsx` checks), re-record, and run `e2e/tour-video-sync.mjs` and `e2e/home-page.mjs`. The sync check can fail on a loaded machine: re-run before suspecting the script
+- Home tour video: `npm run tour-video` (needs a build with an empty base path and no `GEMINI_KEY`/`GEMINI_FREE_API_KEY`) records the real app with the AI mocked, lays the Kokoro voice (`scripts/tour-voice/`, `lines.json` is the narration, `generate.py` makes the clips, `check_speech.py` checks them with Whisper) under the captions, and writes `public/video/*`. Set `TOUR_LENGTH` in `HowItWorksVideo.tsx` to the length it prints. After changing home copy or the flow, update `lines.json` (each step opens "Step n: <title>.", `HomePage.test.tsx` checks), re-record, and run `e2e/tour-video-sync.mjs` and `e2e/home-page.mjs`. The sync check can fail on a loaded machine: re-run before suspecting the script
 - `e2e/team-flow.mjs` walks the first-run coach flow; run it with the other `e2e/*.mjs` scripts after UI changes

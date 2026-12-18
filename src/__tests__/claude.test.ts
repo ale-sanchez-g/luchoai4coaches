@@ -2,7 +2,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 import { sendMessage, generateTrainingPlan, FREE_PLAN_LIMIT_MESSAGE } from '@/lib/claude';
 import { FREE_PLAN_LIMIT, FREE_QUESTION_LIMIT } from '@/lib/free-key';
 import { OFF_TOPIC_REPLY } from '@/lib/guardrails';
-import { FREE_PLAN_MODEL } from '@/lib/providers';
+import { FREE_MODEL } from '@/lib/providers';
 import { getFreePlansLeft, getFreeQuestionsLeft } from '@/lib/storage';
 import { TEAM } from './helpers/team';
 import type { Message, TeamProfile, AIProviderConfig } from '@/types';
@@ -208,6 +208,19 @@ describe('sendMessage', () => {
 
       expect(mockGeminiSendMessage).not.toHaveBeenCalled();
       expect(getFreeQuestionsLeft()).toBe(FREE_QUESTION_LIMIT);
+    });
+
+    it('runs a free question on the cheapest model with the shared key', async () => {
+      (GoogleGenerativeAI as unknown as jest.Mock).mockClear();
+      mockGeminiSendMessage.mockResolvedValueOnce({ response: { text: () => 'Try a rondo.' } });
+
+      await sendMessage(FREE_CONFIG, [], 'How do I warm up 9 year olds?', null);
+
+      expect(GoogleGenerativeAI).toHaveBeenCalledWith('AIza-free-key');
+      const modelCall = (GoogleGenerativeAI as unknown as jest.Mock).mock.results[0].value
+        .getGenerativeModel.mock.calls[0][0];
+      expect(modelCall.model).toBe(FREE_MODEL);
+      expect(getFreeQuestionsLeft()).toBe(FREE_QUESTION_LIMIT - 1);
     });
 
     it('swaps a reply that contains code for the redirect', async () => {
@@ -419,7 +432,7 @@ describe('generateTrainingPlan', () => {
       expect(GoogleGenerativeAI).toHaveBeenCalledWith('AIza-free-key');
       const modelCall = (GoogleGenerativeAI as unknown as jest.Mock).mock.results[0].value
         .getGenerativeModel.mock.calls[0][0];
-      expect(modelCall.model).toBe(FREE_PLAN_MODEL);
+      expect(modelCall.model).toBe(FREE_MODEL);
       expect(getFreePlansLeft()).toBe(FREE_PLAN_LIMIT - 1);
       expect(getFreeQuestionsLeft()).toBe(5);
     });

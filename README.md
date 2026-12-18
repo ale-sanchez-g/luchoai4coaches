@@ -62,7 +62,7 @@ npm run preview -- --host  # also prints an address for a phone on the same Wi-F
 
 This builds the site exactly as the deploy does and serves it at the same addresses as GitHub
 Pages, so you can click through a change before pushing to `main`. Nothing is published. The
-"Try 5 free questions" button only appears if `GEMINI_FREE_API_KEY` is set when you run it.
+"Try it free" button only appears if `GEMINI_KEY` is set when you run it.
 
 ### Re-record the home page video
 
@@ -127,8 +127,9 @@ This app is deployed as a static site on GitHub Pages. Enable GitHub Pages in re
 
 Live URL: `https://ale-sanchez-g.github.io/luchoai4coaches/`
 
-The "Try 5 free questions" button only appears when the build has a Gemini key: add it as the
-repository secret `GEMINI_FREE_API_KEY` (**Settings → Secrets and variables → Actions**), restrict
+The "Try it free" button (5 questions and 2 session plans, all on the cheapest Gemini model) only
+appears when the build has a Gemini key: add it as the repository secret `GEMINI_KEY` (the older
+name `GEMINI_FREE_API_KEY` still works) (**Settings → Secrets and variables → Actions**), restrict
 the key to the `https://ale-sanchez-g.github.io/luchoai4coaches/*` referrer and give it a low
 quota. Without it the site works with each coach's own AI key.
 
