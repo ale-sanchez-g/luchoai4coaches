@@ -3,7 +3,8 @@
 
 Nobody has to listen to know a line was read right: a separate speech-to-text model must hear
 every word of its line. Prints each line's word error rate (WER), raw and after normalising
-spellings that sound the same ("8" and "eight", "LuchoAI" and "Lucho AI"). With --video it checks
+spellings that sound the same ("8" and "eight", "LuchoAI" and "Lucho AI", "LuchoAI4Coaches" and
+"Lucho AI for Coaches"). With --video it checks
 the finished MP4 too: each line is cut from its soundtrack where timeline.json says it is, so the
 compressed audio is heard line by line (Whisper skips speech after long silences when given the
 whole soundtrack at once). Exits 1 when a normalised WER is over 5% or any line's over 25%.
@@ -28,6 +29,7 @@ NUMBERS = {'1': 'one', '2': 'two', '3': 'three', '4': 'four', '5': 'five', '8': 
 # Spellings of the same sounds. Applied to the script and to what Whisper heard alike.
 SAME = [
     (r'\blucho ?a ?i\b', 'luchoai'),
+    (r'\bluchoai ?(?:4|four|for) ?coaches\b', 'luchoai4coaches'),
     (r'\b(?:eye|i) ?q\b', 'iq'),
     (r'\ba ?i\b', 'ai'),
     (r'\bwell ?being\b', 'wellbeing'),
