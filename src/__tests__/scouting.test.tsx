@@ -52,7 +52,8 @@ describe('scouting videos, coming soon', () => {
     expect(`${clips.title} ${clips.text}`).toMatch(/1 to 3 short videos.*20 to 35 seconds/);
     expect(player.text).toMatch(/shirt number/);
     expect(player.text).toMatch(/key moments/);
-    expect(purpose.text).toMatch(/LinkedIn highlight/);
+    expect(purpose.text).toMatch(/Personal highlights/);
+    expect(purpose.text).not.toMatch(/LinkedIn/);
     expect(purpose.text).toMatch(/scouting notes/);
     expect(video.text).toMatch(/When it’s ready, buy it and download it/);
   });

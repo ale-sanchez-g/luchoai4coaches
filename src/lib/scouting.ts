@@ -38,7 +38,7 @@ export const SCOUTING_STEPS: ScoutingStep[] = [
   {
     icon: 'target',
     title: 'Say what it’s for',
-    text: 'A LinkedIn highlight to share, or scouting notes for a club or a trial.',
+    text: 'Personal highlights to share, or scouting notes for a club or a trial.',
   },
   {
     icon: 'stopwatch',
