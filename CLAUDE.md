@@ -24,6 +24,7 @@ src/
     games/page.tsx      # Weekly game ideas (no AI, always free)
     profile/page.tsx    # The team form (route kept as /profile, labelled "Team")
     privacy/page.tsx    # Privacy: what is saved, what leaves the device, delete it all
+    scouting/page.tsx   # Scouting videos, coming soon: example video, how it will work, child safety
     subscribe/page.tsx  # The free trial and the coach subscription (coming soon, no price)
   components/
     Header.tsx          # Header: Home, Plans, Ask, Games, Team; full-screen menu on phones
@@ -44,6 +45,7 @@ src/
     privacy.ts          # Privacy page wording
     subscriptions.ts    # Subscriptions page options and SUBSCRIBE_LINK
     drill-setups.ts     # The drill pictures the AI can pick
+    scouting.ts         # Scouting page wording and the example video's files (public/video/scouting-example.*)
     game-library/       # Weekly game library (see docs/game-library.md)
   types/index.ts        # TeamProfile, Message, TrainingPlan, Drill, library types
   __tests__/

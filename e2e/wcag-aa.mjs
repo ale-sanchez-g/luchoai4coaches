@@ -72,7 +72,7 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, r));
 const base = `http://localhost:${server.address().port}`;
 
-const ROUTES = ['/', '/coach/', '/training/', '/games/', '/profile/', '/privacy/', '/subscribe/'];
+const ROUTES = ['/', '/coach/', '/training/', '/games/', '/profile/', '/privacy/', '/subscribe/', '/scouting/'];
 const NOT_FOUND = '/no-such-page/';
 
 const VIEWPORTS = [
