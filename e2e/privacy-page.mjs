@@ -55,7 +55,7 @@ const VIEWPORTS = [
   { name: 'desktop', width: 1280, height: 800 },
 ];
 
-const ROUTES = ['/', '/coach/', '/training/', '/games/', '/profile/', '/privacy/', '/subscribe/'];
+const ROUTES = ['/', '/coach/', '/training/', '/games/', '/profile/', '/privacy/', '/subscribe/', '/scouting/'];
 
 const PLAYER_KEYS = [
   'luchoai4coaches_api_key',
