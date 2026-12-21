@@ -6,6 +6,7 @@ import ScoutingPage from '@/app/scouting/page';
 import HomePage from '@/app/page';
 import {
   ANALYSIS_POINTS,
+  CONSENT_NOTE,
   SAFETY_POINTS,
   EXAMPLE_VIDEO,
   SCOUTING_LINK,
@@ -46,6 +47,32 @@ describe('scouting videos, coming soon', () => {
     );
   });
 
+  it('asks for short clips, how to spot the player and what the video is for', () => {
+    const [clips, player, purpose, video] = SCOUTING_STEPS;
+    expect(`${clips.title} ${clips.text}`).toMatch(/1 to 3 short videos.*20 to 35 seconds/);
+    expect(player.text).toMatch(/shirt number/);
+    expect(player.text).toMatch(/key moments/);
+    expect(purpose.text).toMatch(/LinkedIn highlight/);
+    expect(purpose.text).toMatch(/scouting notes/);
+    expect(video.text).toMatch(/When it’s ready, buy it and download it/);
+  });
+
+  it('spots the player by what can be seen, never by their name', () => {
+    const player = SCOUTING_STEPS.find((s) => s.title === 'Describe the player');
+    expect(player?.text).toMatch(/There’s no need for their name/);
+  });
+
+  it('ends the steps with consent from the family and the footage’s owner', () => {
+    render(<ScoutingPage />);
+    const steps = screen.getByRole('region', { name: 'How it will work' });
+    const lead = within(steps).getByText('Always make sure you have consent');
+    expect(lead.tagName).toBe('STRONG');
+    const note = lead.closest('p');
+    expect(note?.closest('li')).toBeNull();
+    expect(note).toHaveTextContent(/the player’s parents or carers, and from any club or brand/);
+    expect(note).toHaveTextContent(/LuchoAI4Coaches takes care of the rest/);
+  });
+
   it('shows the example video, loading nothing until it is played', () => {
     render(<ScoutingPage />);
     const example = within(screen.getByRole('region', { name: 'See an example' }));
@@ -75,7 +102,9 @@ describe('scouting videos, coming soon', () => {
   });
 
   it('never names a price or a launch date, and never rates a child', () => {
-    const text = JSON.stringify([SCOUTING_STEPS, EXAMPLE_VIDEO, ANALYSIS_POINTS, SAFETY_POINTS]);
+    const text = JSON.stringify([
+      SCOUTING_STEPS, CONSENT_NOTE, EXAMPLE_VIDEO, ANALYSIS_POINTS, SAFETY_POINTS,
+    ]);
     expect(text).not.toMatch(/[$£€]\s?\d|per month|\/mo\b/i);
     expect(text).not.toMatch(/\b20\d\d\b|january|february|march|april|june|july|august/i);
     expect(text).toMatch(/no scores, rankings or guesses/);
