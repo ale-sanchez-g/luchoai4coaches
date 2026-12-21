@@ -3,9 +3,9 @@
 //        && node e2e/scouting.mjs
 // At three screen sizes: the banner sits right under the hero without pushing "Get started" off
 // the first screen, its link opens the page without a full reload, the page shows the example
-// video (poster only until played, then it plays) and its safety section, with no sideways
-// scroll, page errors or requests to other sites. Screenshots land in e2e/screenshots. Exits
-// non-zero on any failed step.
+// video (poster only until played, then it plays), the four steps with the consent note under
+// them, and its safety section, with no sideways scroll, page errors or requests to other sites.
+// Screenshots land in e2e/screenshots. Exits non-zero on any failed step.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -148,6 +148,27 @@ for (const vp of [
     );
     await video.evaluate((v) => v.pause());
     await video.screenshot({ path: `${SHOTS}/scouting-${vp.name}-playing.png` });
+  });
+
+  await step('the four steps read in order, with the consent note under them', async () => {
+    const how = page.getByRole('region', { name: 'How it will work' });
+    const titles = (await how.getByRole('heading', { level: 3 }).allInnerTexts()).join(' | ');
+    expect(
+      titles ===
+        'Add 1 to 3 short videos | Describe the player | Say what it’s for | Wait for your video',
+      `the steps read ${titles}`,
+    );
+    const note = how.locator('p', { hasText: 'Always make sure you have consent' });
+    expect(await note.isVisible(), 'no consent note');
+    const text = await note.innerText();
+    expect(/parents or carers/.test(text) && /club or brand/.test(text), `the note says ${text}`);
+    expect(/takes care of the rest/.test(text), 'the note does not say who does the rest');
+    const list = await how.locator('ol').boundingBox();
+    const box = await note.boundingBox();
+    expect(box.y > list.y + list.height, 'the consent note is not under the steps');
+    await how.scrollIntoViewIfNeeded();
+    await noHScroll();
+    await how.screenshot({ path: `${SHOTS}/scouting-${vp.name}-how-it-works.png` });
   });
 
   await step('the steps and the safety section are all there', async () => {

@@ -16,36 +16,47 @@ export interface ScoutingPoint {
 
 /**
  * How scouting videos are meant to work. Nothing here is built yet, so the page must not promise
- * a date or a price, and must not suggest the app stores anything about a child today.
+ * a date or a price, and must not suggest the app stores anything about a child today. The coach
+ * describes the player by what can be seen on the pitch, never by name.
  */
 export const SCOUTING_STEPS: ScoutingStep[] = [
   {
     icon: 'stadium',
-    title: 'Add a match clip',
+    title: 'Add 1 to 3 short videos',
     text:
-      'Footage of a match, training game or trial, from a phone or a club camera. Use footage ' +
-      'you and your club are allowed to share.',
+      'Each one about 20 to 35 seconds long, filmed on a phone or a club camera at a match, ' +
+      'training game or trial.',
+  },
+  {
+    icon: 'speaking',
+    title: 'Describe the player',
+    text:
+      'In your own words, tell LuchoAI4Coaches how to spot the player: their shirt number, kit ' +
+      'colour and the key moments to look for, such as “number 7 in blue, wins the ball and ' +
+      'scores”. There’s no need for their name.',
   },
   {
     icon: 'target',
-    title: 'Mark the player',
-    text: 'Tap the player once. A gold marker follows them through the clip.',
+    title: 'Say what it’s for',
+    text: 'Personal highlights to share, or scouting notes for a club or a trial.',
   },
   {
-    icon: 'eyes',
-    title: 'See their key moments',
+    icon: 'stopwatch',
+    title: 'Wait for your video',
     text:
-      'The AI picks out what they did, such as receiving under pressure, turning a defender or ' +
-      'a shot, and pauses on each one with a short note in plain words.',
-  },
-  {
-    icon: 'medal',
-    title: 'Share a scouting video',
-    text:
-      'A short video of those moments with a summary at the end, ready for the family to keep ' +
-      'or send to a club or trial.',
+      'LuchoAI4Coaches finds the player and makes your video. When it’s ready, buy it and ' +
+      'download it.',
   },
 ];
+
+/** What the coach sorts out before adding a video. Everything after that is the app's job. */
+export const CONSENT_NOTE = {
+  lead: 'Always make sure you have consent',
+  text:
+    'from the player’s parents or carers, and from any club or brand the footage belongs to. ' +
+    'LuchoAI4Coaches takes care of the rest: finding the player and their key moments, and ' +
+    'making the video.',
+};
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 

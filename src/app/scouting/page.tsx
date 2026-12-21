@@ -5,6 +5,7 @@ import Icon from '@/components/Icon';
 import { PROJECT_ISSUES_URL } from '@/lib/privacy';
 import {
   ANALYSIS_POINTS,
+  CONSENT_NOTE,
   SAFETY_POINTS,
   EXAMPLE_VIDEO,
   SCOUTING_STEPS,
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
 
 const CARD = 'rounded-2xl border border-gray-200 bg-white p-5 shadow-sm';
 const SECTION_TITLE = 'text-lg font-bold text-gray-800';
+const NOTICE = 'flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5';
 
 function PointList({ points }: { points: ScoutingPoint[] }) {
   return (
@@ -109,6 +111,12 @@ export default function ScoutingPage() {
               </li>
             ))}
           </ol>
+          <div className={NOTICE}>
+            <Icon name="shield" size={40} />
+            <p className="text-sm text-gray-800">
+              <strong>{CONSENT_NOTE.lead}</strong> {CONSENT_NOTE.text}
+            </p>
+          </div>
         </section>
 
         <section aria-labelledby="notes-heading" className="space-y-3">
