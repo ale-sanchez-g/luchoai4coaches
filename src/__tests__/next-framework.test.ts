@@ -153,7 +153,7 @@ describe('page metadata', () => {
     ['@/app/games/page', 'Game ideas — LuchoAI4Coaches'],
     ['@/app/privacy/page', 'Privacy — LuchoAI4Coaches'],
     ['@/app/subscribe/page', 'Subscriptions — LuchoAI4Coaches'],
-    ['@/app/scouting/page', 'Scouting videos — LuchoAI4Coaches'],
+    ['@/app/moments/page', 'Player and team moments — LuchoAI4Coaches'],
   ])('%s sets the tab title', (modulePath, title) => {
     const { metadata } = loadWithBasePath<{ metadata: Metadata }>(modulePath, '');
     expect(metadata.title).toBe(title);

@@ -4,7 +4,7 @@ import HowItWorksVideo from '@/components/HowItWorksVideo';
 import Icon from '@/components/Icon';
 import { FREE_PLAN_LIMIT, FREE_QUESTION_LIMIT, getFreeKey } from '@/lib/free-key';
 import type { IconName } from '@/lib/icons';
-import { SCOUTING_LINK } from '@/lib/scouting';
+import { MOMENTS_LINK } from '@/lib/moments';
 import { MAX_SAVED_PLANS } from '@/lib/storage';
 import { SUBSCRIBE_LINK } from '@/lib/subscriptions';
 
@@ -271,25 +271,25 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section aria-labelledby="scouting-banner-heading" className="bg-gold text-gray-900">
+        <section aria-labelledby="moments-banner-heading" className="bg-gold text-gray-900">
           <div className="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
               <Icon name="medal" size={40} />
               <div>
                 <p className="text-xs font-bold uppercase tracking-wide">Coming soon</p>
-                <h2 id="scouting-banner-heading" className="text-lg font-black">
-                  Scouting videos for your players
+                <h2 id="moments-banner-heading" className="text-lg font-black">
+                  Review player and team moments
                 </h2>
                 <p className="text-sm">
-                  Pick out a player’s best moments from a match clip, with a note on each one.
+                  Turn a match clip into clear feedback for one player or the whole team.
                 </p>
               </div>
             </div>
             <Link
-              href={SCOUTING_LINK.href}
+              href={MOMENTS_LINK.href}
               className="flex-shrink-0 rounded-full bg-pitch-dark px-5 py-2.5 text-center font-bold text-white hover:underline"
             >
-              {SCOUTING_LINK.text} <span aria-hidden="true">&rarr;</span>
+              {MOMENTS_LINK.text} <span aria-hidden="true">&rarr;</span>
             </Link>
           </div>
         </section>

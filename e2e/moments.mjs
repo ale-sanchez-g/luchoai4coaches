@@ -1,6 +1,6 @@
-// End-to-end check of the "scouting videos, coming soon" banner on the home page and the page it
-// leads to. Usage: NODE_ENV=production NEXT_PUBLIC_BASE_PATH= npm run build
-//        && node e2e/scouting.mjs
+// End-to-end check of the "player and team moments, coming soon" banner on the home page and the
+// page it leads to. Usage: NODE_ENV=production NEXT_PUBLIC_BASE_PATH= npm run build
+//        && node e2e/moments.mjs
 // At three screen sizes: the banner sits right under the hero without pushing "Get started" off
 // the first screen, its link opens the page without a full reload, the page shows the example
 // video (poster only until played, then it plays), the four steps with the consent note under
@@ -86,7 +86,7 @@ for (const vp of [
   };
 
   await page.goto(`${base}/`, { waitUntil: 'networkidle' });
-  const banner = page.getByRole('region', { name: 'Scouting videos for your players' });
+  const banner = page.getByRole('region', { name: 'Review player and team moments' });
 
   await step('the banner sits right under the hero, and Get started stays on screen', async () => {
     const start = await page.getByRole('link', { name: 'Get started' }).first().boundingBox();
@@ -96,20 +96,20 @@ for (const vp of [
     expect(Math.abs(box.y - (hero.y + hero.height)) < 1, 'the banner is not right under the hero');
     await banner.scrollIntoViewIfNeeded();
     await noHScroll();
-    await banner.screenshot({ path: `${SHOTS}/scouting-${vp.name}-banner.png` });
+    await banner.screenshot({ path: `${SHOTS}/moments-${vp.name}-banner.png` });
   });
 
-  await step('the banner’s link opens the scouting page without a full reload', async () => {
+  await step('the banner’s link opens the moments page without a full reload', async () => {
     await page.evaluate(() => {
       window.__sameDocument = true;
     });
     await banner.getByRole('link', { name: /See what’s coming/ }).click();
-    await page.waitForURL(/\/scouting\/?$/);
+    await page.waitForURL(/\/moments\/?$/);
     await page
-      .getByRole('heading', { level: 1, name: 'Scouting videos for your players' })
+      .getByRole('heading', { level: 1, name: 'Review player and team moments' })
       .waitFor();
     expect(await page.evaluate(() => window.__sameDocument === true), 'the page fully reloaded');
-    expect(/Scouting videos — LuchoAI4Coaches/.test(await page.title()), 'wrong tab title');
+    expect(/Player and team moments — LuchoAI4Coaches/.test(await page.title()), 'wrong tab title');
   });
 
   await step('the page says coming soon and shows the example video, not yet loaded', async () => {
@@ -120,7 +120,7 @@ for (const vp of [
       preload: v.preload, readyState: v.readyState, poster: v.poster, w: v.clientWidth,
     }));
     expect(state.preload === 'none' && state.readyState === 0, 'the video loaded before play');
-    expect(/scouting-example-poster\.webp$/.test(state.poster), 'no poster');
+    expect(/feedback-example-poster\.webp$/.test(state.poster), 'no poster');
     const poster = await page.evaluate(async (src) => {
       const img = new Image();
       img.src = src;
@@ -129,8 +129,8 @@ for (const vp of [
     }, state.poster);
     expect(poster > 0, 'the poster does not load');
     await noHScroll();
-    await page.screenshot({ path: `${SHOTS}/scouting-${vp.name}-first-screen.png` });
-    await page.screenshot({ path: `${SHOTS}/scouting-${vp.name}-full.png`, fullPage: true });
+    await page.screenshot({ path: `${SHOTS}/moments-${vp.name}-first-screen.png` });
+    await page.screenshot({ path: `${SHOTS}/moments-${vp.name}-full.png`, fullPage: true });
   });
 
   await step('pressing play plays the example video', async () => {
@@ -147,7 +147,7 @@ for (const vp of [
       { timeout: 15000 },
     );
     await video.evaluate((v) => v.pause());
-    await video.screenshot({ path: `${SHOTS}/scouting-${vp.name}-playing.png` });
+    await video.screenshot({ path: `${SHOTS}/moments-${vp.name}-playing.png` });
   });
 
   await step('the four steps read in order, with the consent note under them', async () => {
@@ -155,7 +155,7 @@ for (const vp of [
     const titles = (await how.getByRole('heading', { level: 3 }).allInnerTexts()).join(' | ');
     expect(
       titles ===
-        'Add 1 to 3 short videos | Describe the player | Say what it’s for | Wait for your video',
+        'Add 1 to 3 short videos | Describe the moment | Say who it’s for | Wait for your video',
       `the steps read ${titles}`,
     );
     const note = how.locator('p', { hasText: 'Always make sure you have consent' });
@@ -168,7 +168,7 @@ for (const vp of [
     expect(box.y > list.y + list.height, 'the consent note is not under the steps');
     await how.scrollIntoViewIfNeeded();
     await noHScroll();
-    await how.screenshot({ path: `${SHOTS}/scouting-${vp.name}-how-it-works.png` });
+    await how.screenshot({ path: `${SHOTS}/moments-${vp.name}-how-it-works.png` });
   });
 
   await step('the steps and the safety section are all there', async () => {
@@ -181,7 +181,7 @@ for (const vp of [
   await step('a reload keeps the page', async () => {
     await page.reload({ waitUntil: 'networkidle' });
     await page
-      .getByRole('heading', { level: 1, name: 'Scouting videos for your players' })
+      .getByRole('heading', { level: 1, name: 'Review player and team moments' })
       .waitFor();
   });
 
@@ -198,4 +198,4 @@ if (failures.length) {
   console.log(`\n${failures.length} step(s) failed`);
   process.exit(1);
 }
-console.log('\nAll scouting steps passed');
+console.log('\nAll moments steps passed');
