@@ -8,20 +8,20 @@ import {
   CONSENT_NOTE,
   SAFETY_POINTS,
   EXAMPLE_VIDEO,
-  SCOUTING_STEPS,
-} from '@/lib/scouting';
-import type { ScoutingPoint } from '@/lib/scouting';
+  MOMENTS_STEPS,
+} from '@/lib/moments';
+import type { MomentsPoint } from '@/lib/moments';
 
 export const metadata: Metadata = {
-  title: 'Scouting videos — LuchoAI4Coaches',
-  description: 'Coming soon: a player’s best moments from a match clip, with a note on each one.',
+  title: 'Player and team moments — LuchoAI4Coaches',
+  description: 'Coming soon: turn a match clip into clear feedback for a player or your team.',
 };
 
 const CARD = 'rounded-2xl border border-gray-200 bg-white p-5 shadow-sm';
 const SECTION_TITLE = 'text-lg font-bold text-gray-800';
 const NOTICE = 'flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5';
 
-function PointList({ points }: { points: ScoutingPoint[] }) {
+function PointList({ points }: { points: MomentsPoint[] }) {
   return (
     <ul className="space-y-3">
       {points.map((point) => (
@@ -60,7 +60,7 @@ function ExampleVideo() {
   );
 }
 
-export default function ScoutingPage() {
+export default function MomentsPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
@@ -71,12 +71,12 @@ export default function ScoutingPage() {
               Coming soon
             </span>
             <h1 className="mt-3 text-2xl font-bold text-gray-800 sm:text-3xl">
-              Scouting videos for your players
+              Review player and team moments
             </h1>
             <p className="mt-2 text-gray-600">
-              Soon, LuchoAI4Coaches will help you look back at a match clip, pick out what one
-              player did well and turn it into a short scouting video, with a note on each
-              moment in plain words.
+              Soon, LuchoAI4Coaches will help you look back at a match clip, pick out the moments
+              that matter for one player or the whole team, and turn them into a short feedback
+              video, with a note on each moment in plain words.
             </p>
             <p className="mt-2 text-sm text-gray-600">
               It is not ready yet, so there is nothing to sign up for and no date or price.
@@ -95,7 +95,7 @@ export default function ScoutingPage() {
             How it will work
           </h2>
           <ol className="grid gap-4 sm:grid-cols-2">
-            {SCOUTING_STEPS.map((step, i) => (
+            {MOMENTS_STEPS.map((step, i) => (
               <li key={step.title} className={CARD}>
                 <div className="flex items-center gap-3">
                   <span
@@ -121,7 +121,7 @@ export default function ScoutingPage() {
 
         <section aria-labelledby="notes-heading" className="space-y-3">
           <h2 id="notes-heading" className={SECTION_TITLE}>
-            What the notes will say
+            What the feedback will say
           </h2>
           <div className={CARD}>
             <PointList points={ANALYSIS_POINTS} />
@@ -145,7 +145,7 @@ export default function ScoutingPage() {
             Tell us what you would use it for
           </h2>
           <p className="text-sm text-gray-700">
-            If scouting videos would help you, say how on GitHub. Posts there are public, so
+            If reviewing moments would help you, say how on GitHub. Posts there are public, so
             don’t include a child’s name or any personal details.{' '}
             <a
               href={PROJECT_ISSUES_URL}

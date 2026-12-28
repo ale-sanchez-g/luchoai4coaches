@@ -52,7 +52,7 @@ const ROUTES = [
   { path: '/profile/', name: 'profile' },
   { path: '/privacy/', name: 'privacy' },
   { path: '/subscribe/', name: 'subscribe' },
-  { path: '/scouting/', name: 'scouting' },
+  { path: '/moments/', name: 'moments' },
   { path: '/no-such-page/', name: 'not-found', expectStatus: 404 },
 ];
 
